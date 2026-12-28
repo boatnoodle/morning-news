@@ -50,7 +50,11 @@ nav.top a[aria-current]{color:#fff;box-shadow:inset 0 -3px var(--green)}
 .meta a{padding-block:4px}
 .body{padding:10px 14px 2px}.body p{margin:0 0 16px}.body ul{margin:0 0 16px;padding-left:20px}.body li{margin-bottom:8px}
 .card footer{border-top:2px solid var(--line);font-size:15px;display:flex;align-items:center;gap:8px;padding-inline:14px}
-.card footer a{padding:9px 14px 9px 0;min-height:44px}.card footer:not(:has(a)){padding-block:9px}
+.card footer a{padding:9px 14px 9px 0;min-height:44px}.card footer:not(:has(a,button)){padding-block:9px}
+.vote{margin-left:auto;display:flex;gap:4px;flex:none}
+.vote button{min-width:46px;height:46px;margin-block:3px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.vote svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.vote [data-v="-1"] svg{transform:rotate(180deg)}
+.vote [aria-pressed=true]{background:var(--green);color:#00321d;font-weight:700}.vote [data-v="-1"][aria-pressed=true]{background:#b3261e;color:#fff}.vote [aria-pressed=true] svg{fill:currentColor}
 .hot{background:var(--hotbg);border-color:var(--hotline)}.hot h2{background:var(--hot);color:#1d1300}.hot footer{border-color:var(--hotline)}
 .hot li a{font-weight:700}
 figure{margin:0 0 16px}figure img{max-width:100%;display:block}figcaption{font-size:14px}
@@ -72,6 +76,13 @@ aside #find{display:none}
 .dock{position:fixed;inset:auto 0 0;z-index:3;background:#000;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid #333}
 .dock button{background:none;border:0;color:var(--green);height:60px;font-size:13px;line-height:1.4;display:grid;justify-items:center;align-content:center;gap:2px;padding:0}
 .dock svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* แถบส่งความเห็น อยู่เหนือเมนูล่าง */
+#send{position:fixed;z-index:3;inset:auto 0 calc(60px + env(safe-area-inset-bottom,0px));background:var(--pager);color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;line-height:1.5}
+#send span{flex:1 1 auto}
+#send a,#send button{min-height:44px;padding:0 16px;display:flex;align-items:center;border:1px solid var(--green);border-radius:5px;background:var(--green);color:#00321d;font-weight:700}
+#send .alt{background:none;border-color:#8a90b5;color:#fff;font-weight:400;padding:0 12px}
+body:has(#send:not([hidden])){padding-bottom:calc(170px + env(safe-area-inset-bottom,0px))}
+.copy{display:block;width:calc(100% - 28px);height:40dvh;margin:14px;font:14px/1.5 monospace;background:var(--card);color:var(--ink);border:1px solid var(--line)}
 dialog{border:0;padding:0;width:100%;max-width:none;margin:auto 0 0;max-height:78dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
 dialog.top{margin:0 0 auto;border-radius:0 0 12px 12px}
 dialog::backdrop{background:#0009}
@@ -95,6 +106,8 @@ aside #find{display:grid;padding:18px}
 #side section{margin:0;padding-top:10px}
 .site .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
 .dock{display:none}
+#send{inset:auto auto 12px 50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 150px);border-radius:5px;padding:8px 8px 8px 16px}
+body:has(#send:not([hidden])){padding-bottom:80px}
 #up:not([hidden]){display:block;position:fixed;right:10px;bottom:10px;width:50px;height:50px;border-radius:50%;border:0;background:var(--on);color:#fff;font-size:22px}
 }
 </style>
@@ -123,6 +136,7 @@ aside #find{display:grid;padding:18px}
 <button type="button" id="b-days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>เลือกวัน</button>
 <button type="button" id="b-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>ค้นหา</button>
 </nav>
+<div id="send" role="region" aria-label="ส่งความเห็นเรื่องข่าว" hidden></div>
 <dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet"><span id="sheet-t"></span><button type="button" id="sheet-x">ปิด</button></div><div id="sheet-b"></div></dialog>
 <button id="up" type="button" aria-label="กลับขึ้นบน" hidden>↑</button>
 <script>
@@ -142,8 +156,31 @@ const inline=s=>{const out=[];let last=0;for(const m of s.matchAll(/\*\*(.+?)\*\
 const md=t=>t.split(/\n{2,}/).filter(b=>b.trim()).map(b=>/^- /.test(b.trim())?el('ul',{},b.trim().split('\n').map(l=>el('li',{},inline(l.replace(/^- /,''))))):el('p',{},inline(b.replace(/\n/g,' ').trim())));
 const bars=rows=>{const max=Math.max(...rows.map(r=>r[1]),1e-9);return el('dl',{class:'bars'},rows.map(r=>[el('dt',{},r[0]),el('dd',{},el('div',{class:'t'},el('i',{style:`width:${Math.max(r[1]/max*100,r[1]?1:0).toFixed(1)}%`})),el('div',{class:'v'},r[2]))]))};
 let days=[],stories=[],q='';
+// ชอบ/ไม่ชอบ: v = ที่เลือกไว้ s = ที่ส่งแล้ว p = ชุดที่เปิดหน้า GitHub ไปแล้วแต่ยังไม่ยืนยันว่าส่ง เก็บในเครื่องของผู้อ่านเท่านั้น
+// รูปแบบข้อความในบล็อกต้องตรงกับ scripts/feedback.mjs
+const KEY='morning-news-feedback',ISSUE='https://github.com/boatnoodle/morning-news/issues/new',BATCH=60;
+let fb={v:{},s:{},p:null};
+const readFb=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x)fb={v:{...x.v},s:{...x.s},p:x.p||null}}catch{}};
+const saveFb=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch{}paint()};
+const unsent=()=>stories.map(s=>s.id).filter(id=>(fb.v[id]||0)!==(fb.s[id]||0));
+const trimFb=()=>{const ids=new Set(stories.map(s=>s.id));for(const o of [fb.v,fb.s])for(const id in o)if(!ids.has(id)||!o[id])delete o[id]};
+const message=set=>'กดปุ่มสร้าง issue ด้านล่างได้เลย ไม่ต้องแก้อะไร\n\n```news-feedback-v1\n'+Object.entries(set).map(([id,v])=>({'1':'+','-1':'-'}[v]||'0')+' '+id+'\n').join('')+'```\n';
+const thumb=()=>{const ns='http://www.w3.org/2000/svg',i=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');i.setAttribute('viewBox','0 0 24 24');i.setAttribute('aria-hidden','true');p.setAttribute('d','M3 11h4v9H3zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7');i.append(p);return i};
+const vote=(s,wide)=>el('div',{class:'vote'},[[1,'ชอบ'],[-1,'ไม่ชอบ']].map(([v,t])=>el('button',{type:'button','data-id':s.id,'data-v':v,'aria-pressed':String(fb.v[s.id]===v),'aria-label':wide?null:t,title:t},thumb(),wide&&t)));
+function paint(){document.querySelectorAll('.vote button').forEach(b=>b.setAttribute('aria-pressed',String(fb.v[b.dataset.id]===+b.dataset.v)));
+ const bar=$('send'),ids=unsent(),btn=(t,f,c)=>{const b=el('button',{type:'button',class:c||''},t);b.addEventListener('click',()=>f(b));return b};
+ bar.hidden=!fb.p&&!ids.length;
+ if(fb.p){const text=message(fb.p);bar.replaceChildren(el('span',{'aria-live':'polite'},'กดส่งบนหน้า GitHub แล้วใช่ไหม'),
+   btn('ส่งแล้ว',()=>{Object.assign(fb.s,fb.p);fb.p=null;trimFb();saveFb()}),btn('ยังไม่ส่ง',()=>{fb.p=null;saveFb()},'alt'),
+   btn('คัดลอกข้อความ',async b=>{try{await navigator.clipboard.writeText(text);b.textContent='คัดลอกแล้ว'}catch{const t=el('textarea',{class:'copy',readonly:true,'aria-label':'ข้อความที่จะวางใน GitHub'},text);open('คัดลอกไปวางใน GitHub',t);t.select()}},'alt'))}
+ else if(ids.length){const set=Object.fromEntries(ids.slice(0,BATCH).map(id=>[id,fb.v[id]||0]));
+   const a=el('a',{href:ISSUE+'?'+new URLSearchParams({title:'ความเห็นข่าว '+Object.keys(set).length+' เรื่อง',body:message(set)}),target:'_blank',rel:'noopener noreferrer'},'ส่งความเห็น');
+   a.addEventListener('click',()=>setTimeout(()=>{fb.p=set;saveFb()}));
+   bar.replaceChildren(el('span',{'aria-live':'polite'},`เลือกไว้ ${ids.length} เรื่อง ยังไม่ได้ส่ง`),a)}}
+document.addEventListener('click',e=>{const b=e.target.closest?.('.vote button');if(!b)return;const {id,v}=b.dataset;if(fb.v[id]===+v)delete fb.v[id];else fb.v[id]=+v;saveFb()});
+addEventListener('storage',e=>{if(e.key===KEY){readFb();paint()}});
 const meta=s=>el('div',{class:'meta'},el('span',{class:'pill'},'จาก ',link(...s.sources[0]),' เมื่อ ',el('time',{datetime:s.date},when(s.date))),' แท็ก: ',s.tags.flatMap((t,i)=>[i?', ':'',el('a',{href:'#t-'+slug(t)},t)]));
-const card=s=>{const [intro,rest]=s.body.split('<!--more-->');return el('article',{class:'card'},el('h2',{},el('a',{href:'#s-'+s.id},s.title)),meta(s),el('div',{class:'body'},md(intro)),el('footer',{},el('a',{href:'#s-'+s.id},rest?'อ่านต่อ':'เปิดเรื่องนี้'),`  (ที่มา ${s.sources.length} แห่ง)`))};
+const card=s=>{const [intro,rest]=s.body.split('<!--more-->');return el('article',{class:'card'},el('h2',{},el('a',{href:'#s-'+s.id},s.title)),meta(s),el('div',{class:'body'},md(intro)),el('footer',{},el('a',{href:'#s-'+s.id},rest?'อ่านต่อ':'เปิดเรื่องนี้'),`  (ที่มา ${s.sources.length} แห่ง)`,vote(s)))};
 const crumb=(...parts)=>el('p',{class:'crumb'},el('a',{href:'#latest'},'หน้าแรก'),parts.flatMap(p=>[el('span',{'aria-hidden':'true'},'›'),p]));
 const pager=(list,cur,label,href)=>{const i=list.indexOf(cur),from=Math.max(0,Math.min(i-3,list.length-7)),p=el('nav',{class:'pager','aria-label':'เลือกฉบับ'});
  if(i>0)p.append(el('a',{href:href(list[i-1])},'‹ ใหม่กว่า'));
@@ -154,7 +191,7 @@ const views={
   return [el('h1',{class:'head'},'ฉบับ'+dFull(d)),info.body&&el('article',{class:'card hot'},el('h2',{class:'plain'},info.title),el('div',{class:'body'},md(info.body)),el('footer',{},`ฉบับนี้มี ${own.length} เรื่อง`)),own.map(card),pager(days.map(x=>x.day),d,dShort,x=>'#d-'+x)]},
  story(id){const s=stories.find(x=>x.id===id);if(!s)return missing();const own=stories.filter(x=>x.day===s.day),i=own.indexOf(s);
   return [crumb(el('a',{href:'#d-'+s.day},'ฉบับ '+dShort(s.day)),el('a',{href:'#c-'+s.category},CATS[s.category])),
-   el('article',{class:'card'},el('h2',{class:'plain'},s.title),meta(s),el('div',{class:'body'},s.image&&el('figure',{},el('img',{src:s.image,alt:s.title}),el('figcaption',{},'ภาพ: '+s.credit)),md(s.body.replace('<!--more-->','\n\n')),s.bars&&bars(s.bars),el('p',{},'ที่มา - ',s.sources.flatMap((x,k)=>[k?', ':'',link(...x)])))),
+   el('article',{class:'card'},el('h2',{class:'plain'},s.title),meta(s),el('div',{class:'body'},s.image&&el('figure',{},el('img',{src:s.image,alt:s.title}),el('figcaption',{},'ภาพ: '+s.credit)),md(s.body.replace('<!--more-->','\n\n')),s.bars&&bars(s.bars),el('p',{},'ที่มา - ',s.sources.flatMap((x,k)=>[k?', ':'',link(...x)]))),el('footer',{},'ข่าวนี้ตรงใจไหม',vote(s,true))),
    el('nav',{class:'pager','aria-label':'เรื่องอื่นในฉบับ'},i>0&&el('a',{href:'#s-'+own[i-1].id},'‹ เรื่องก่อนหน้า'),el('a',{href:'#d-'+s.day},'กลับไปฉบับนี้'),i<own.length-1&&el('a',{href:'#s-'+own[i+1].id},'เรื่องถัดไป ›'))]},
  list(title,found,empty='ยังไม่มีข่าวในหมวดนี้'){return [crumb(title),el('h1',{class:'head'},`${title} (${found.length} เรื่อง)`),found.length?found.map(card):el('div',{class:'card none'},empty)]}
 };
@@ -182,7 +219,7 @@ function show(scroll){const h=location.hash.slice(1),latest=days[0].day;let view
  const on=$('nav').querySelector('[aria-current]');if(on)$('nav').scrollLeft=on.offsetLeft-60;
  if(scroll)scrollTo(0,0)}
 const go=hash=>{q='';$('q').value='';if(location.hash===hash)show(true);else location.hash=hash};
-addEventListener('hashchange',()=>{if(days.length){q='';$('q').value='';show(true)}});
+addEventListener('hashchange',()=>{if(days.length){shut();q='';$('q').value='';show(true)}});
 // ลิงก์ที่ชี้มาหน้าเดิมขณะค้นหาอยู่ ต้องปิดผลค้นหาเอง เพราะ hash ไม่เปลี่ยน
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(a&&days.length&&a.getAttribute('href')===(location.hash||'#latest')){e.preventDefault();go(a.getAttribute('href'))}});
 const sheet=$('sheet'),shut=()=>sheet.open&&sheet.close();
@@ -204,6 +241,7 @@ async function start(kept){try{const r=await fetch('news.json',{cache:'no-cache'
   days=all.filter(x=>x.type==='day');stories=all.filter(x=>x.type==='story');
   $('day').replaceChildren(...days.map(d=>el('option',{value:d.day},dFull(d.day))));
   $('recent').replaceChildren(...days.slice(0,5).map(d=>el('a',{href:'#d-'+d.day},dFull(d.day))));
+  readFb();trimFb();paint();
   if(kept?.q){q=kept.q;$('q').value=q}
   show()}
  catch{$('main').replaceChildren(el('div',{class:'card none'},'โหลดข่าวไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง'))}}
