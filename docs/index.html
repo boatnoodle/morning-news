@@ -49,10 +49,10 @@ nav.top a[aria-current]{color:#fff;box-shadow:inset 0 -3px var(--green)}
 .pill{background:var(--pill);border:1px solid var(--line);border-radius:5px;padding:2px 7px 2px 5px;margin-right:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .meta a{padding-block:4px}
 .body{padding:10px 14px 2px}.body p{margin:0 0 16px}.body ul{margin:0 0 16px;padding-left:20px}.body li{margin-bottom:8px}
-.card footer{border-top:2px solid var(--line);font-size:15px;display:flex;align-items:center;gap:8px;padding-inline:14px}
+.card footer{flex-wrap:wrap;border-top:2px solid var(--line);font-size:15px;display:flex;align-items:center;gap:8px;padding-inline:14px}
 .card footer a{padding:9px 14px 9px 0;min-height:44px}.card footer:not(:has(a,button)){padding-block:9px}
 .vote{margin-left:auto;display:flex;gap:4px;flex:none}
-.vote button{min-width:46px;height:46px;margin-block:3px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.vote button{min-width:46px;height:46px;margin-block:3px;padding:0 10px;border:0;border-radius:5px;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .vote svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.vote [data-v="-1"] svg{transform:rotate(180deg)}
 .vote [aria-pressed=true]{background:var(--green);color:#00321d;font-weight:700}.vote [data-v="-1"][aria-pressed=true]{background:#b3261e;color:#fff}.vote [aria-pressed=true] svg{fill:currentColor}
 .hot{background:var(--hotbg);border-color:var(--hotline)}.hot h2{background:var(--hot);color:#1d1300}.hot footer{border-color:var(--hotline)}
@@ -164,13 +164,13 @@ const readFb=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x)fb={v:{
 const saveFb=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch{}paint()};
 const unsent=()=>stories.map(s=>s.id).filter(id=>(fb.v[id]||0)!==(fb.s[id]||0));
 const trimFb=()=>{const ids=new Set(stories.map(s=>s.id));for(const o of [fb.v,fb.s])for(const id in o)if(!ids.has(id)||!o[id])delete o[id]};
-const message=set=>'กดปุ่มสร้าง issue ด้านล่างได้เลย ไม่ต้องแก้อะไร\n\n```news-feedback-v1\n'+Object.entries(set).map(([id,v])=>({'1':'+','-1':'-'}[v]||'0')+' '+id+'\n').join('')+'```\n';
+const message=set=>'กดปุ่ม Create ด้านล่างได้เลย ไม่ต้องแก้อะไร\n\n```news-feedback-v1\n'+Object.entries(set).map(([id,v])=>({'1':'+','-1':'-'}[v]||'0')+' '+id+'\n').join('')+'```\n';
 const thumb=()=>{const ns='http://www.w3.org/2000/svg',i=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path');i.setAttribute('viewBox','0 0 24 24');i.setAttribute('aria-hidden','true');p.setAttribute('d','M3 11h4v9H3zM7 11l4-8a2.5 2.5 0 0 1 2.5 2.5V9H19a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7');i.append(p);return i};
 const vote=(s,wide)=>el('div',{class:'vote'},[[1,'ชอบ'],[-1,'ไม่ชอบ']].map(([v,t])=>el('button',{type:'button','data-id':s.id,'data-v':v,'aria-pressed':String(fb.v[s.id]===v),'aria-label':wide?null:t,title:t},thumb(),wide&&t)));
 function paint(){document.querySelectorAll('.vote button').forEach(b=>b.setAttribute('aria-pressed',String(fb.v[b.dataset.id]===+b.dataset.v)));
  const bar=$('send'),ids=unsent(),btn=(t,f,c)=>{const b=el('button',{type:'button',class:c||''},t);b.addEventListener('click',()=>f(b));return b};
  bar.hidden=!fb.p&&!ids.length;
- if(fb.p){const text=message(fb.p);bar.replaceChildren(el('span',{'aria-live':'polite'},'กดส่งบนหน้า GitHub แล้วใช่ไหม'),
+ if(fb.p){const text=message(fb.p);bar.replaceChildren(el('span',{'aria-live':'polite'},'กด Create บนหน้า GitHub แล้วใช่ไหม'),
    btn('ส่งแล้ว',()=>{Object.assign(fb.s,fb.p);fb.p=null;trimFb();saveFb()}),btn('ยังไม่ส่ง',()=>{fb.p=null;saveFb()},'alt'),
    btn('คัดลอกข้อความ',async b=>{try{await navigator.clipboard.writeText(text);b.textContent='คัดลอกแล้ว'}catch{const t=el('textarea',{class:'copy',readonly:true,'aria-label':'ข้อความที่จะวางใน GitHub'},text);open('คัดลอกไปวางใน GitHub',t);t.select()}},'alt'))}
  else if(ids.length){const set=Object.fromEntries(ids.slice(0,BATCH).map(id=>[id,fb.v[id]||0]));
