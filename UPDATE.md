@@ -25,7 +25,7 @@ Needs push access to this repo, web search and fetch, and Node 18+. No packages,
 4. Add `content/YYYY-MM-DD/` (Bangkok date) with `_day.md` and the story files.
 5. `node scripts/build.mjs`. Fix whatever it lists. It rewrites `docs/`, which must be committed too.
 6. `git add -A && git commit -m "ข่าว YYYY-MM-DD" && git push origin HEAD:main`. If the push is refused because `main` moved, `git pull --rebase`, build again and push. Never force push.
-7. Check the live site: `https://boatnoodle.github.io/morning-news/news.json` starts with the new date. Pages can take a few minutes. If it still shows the old one after ten, report that.
+7. Check that it went live: `gh api "repos/boatnoodle/morning-news/actions/runs?per_page=5" --jq '.workflow_runs[] | [.head_sha[0:7], .status, .conclusion] | @tsv'` shows the pushed commit as `completed success`. It takes a minute or two. A direct request to the live address may be refused by the session's network; that says nothing about the site. If the run failed or is missing after ten minutes, report that.
 
 ## Once a month
 
