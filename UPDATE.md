@@ -2,7 +2,7 @@
 
 GitHub Pages serves the `docs/` folder of `main`. Pushing to `main` updates the live site within a few minutes. Everything a reader sees is in Thai, and the repo and the site are public.
 
-Live site: SITE_URL
+Live site: https://boatnoodle.github.io/morning-news/
 
 Needs push access to this repo, web search and fetch, and Node 18+. No packages, no custom Actions workflow, no tokens.
 
@@ -25,7 +25,7 @@ Needs push access to this repo, web search and fetch, and Node 18+. No packages,
 4. Add `content/YYYY-MM-DD/` (Bangkok date) with `_day.md` and the story files.
 5. `node scripts/build.mjs`. Fix whatever it lists. It rewrites `docs/`, which must be committed too.
 6. `git add -A && git commit -m "ข่าว YYYY-MM-DD" && git push origin HEAD:main`. If the push is refused because `main` moved, `git pull --rebase`, build again and push. Never force push.
-7. Check the live site: `SITE_URLnews.json` starts with the new date. Pages can take a few minutes. If it still shows the old one after ten, report that.
+7. Check the live site: `https://boatnoodle.github.io/morning-news/news.json` starts with the new date. Pages can take a few minutes. If it still shows the old one after ten, report that.
 
 ## Once a month
 
