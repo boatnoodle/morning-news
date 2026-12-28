@@ -1,0 +1,71 @@
+# Update procedure
+
+GitHub Pages serves the `docs/` folder of `main`. Pushing to `main` updates the live site within a few minutes. Everything a reader sees is in Thai, and the repo and the site are public.
+
+Live site: SITE_URL
+
+Needs push access to this repo, web search and fetch, and Node 18+. No packages, no custom Actions workflow, no tokens.
+
+## Every morning (Asia/Bangkok)
+
+1. Clone or pull `main`. Read the last two folders in `content/` so stories are not repeated, and follow up what `watch` lists.
+2. Research and open each source page. Aim for 12 to 18 stories. Skip a category with nothing worth telling.
+   - tech: depth over overview. Hacker News front page and the linked articles, technical blogs, company announcements.
+   - stocks: single US companies. What the company does, why people talk about it, the figures. News only, never buy or sell advice.
+   - health: pharma, biotech, longevity and healthspan.
+   - thai: politics and things worth knowing. trending: what people in Thailand talk about.
+   - business: tax, e-Tax, QR payment, POS, Bank of Thailand.
+   - No social media as a source. The build refuses x.com, Facebook and the like.
+3. Write for a public page.
+   - Use your own words. No copied sentences, images or logos from a news site.
+   - Allegations stay allegations: say who alleges what, that the court has not ruled, and that the accused deny it when they do. Name only public figures, not victims, minors or private people.
+   - Say when a page could not be opened or a number is an estimate.
+   - Nothing personal about the site's owner, and nothing about how or by which accounts the update runs.
+   - Avoid วันนี้, พรุ่งนี้, เมื่อวาน. Write the date, because issues are read later.
+4. Add `content/YYYY-MM-DD/` (Bangkok date) with `_day.md` and the story files.
+5. `node scripts/build.mjs`. Fix whatever it lists. It rewrites `docs/`, which must be committed too.
+6. `git add -A && git commit -m "ข่าว YYYY-MM-DD" && git push origin HEAD:main`. If the push is refused because `main` moved, `git pull --rebase`, build again and push. Never force push.
+7. Check the live site: `SITE_URLnews.json` starts with the new date. Pages can take a few minutes. If it still shows the old one after ten, report that.
+
+## Once a month
+
+1. `node scripts/cleanup.mjs` and read the list. It only touches `content/YYYY-MM-DD` folders older than 31 days, images included, and always keeps the newest issue.
+2. `node scripts/cleanup.mjs --apply`, then steps 5 to 7.
+
+Deleted files stay in git history, so the cleanup shortens the site but does not shrink the repo. Text grows by roughly 45 KB a day in `content/` before compression, and `docs/news.json` is stored again with each build. Images are what would grow it, so keep each under 200 KB.
+
+## Story file
+
+    ---
+    title: หัวข้อข่าวภาษาไทย
+    date: 2026-12-28T15:00+07:00        (or 2026-12-28 when the time is unknown: the source's publish time or the event date)
+    category: tech                      (tech, stocks, health, thai, trending, business)
+    tags: [Security, Linux]             (English, reused across days)
+    tickers: [NVDA]                     (optional)
+    sources:
+      - ชื่อแหล่ง | https://...
+    bars:                               (optional comparison chart: label | number | text shown)
+      - ปีก่อน | 13.64 | 13.64 พันล้านดอลลาร์
+    image: chart.png                    (optional, in the same folder; only images that may be reused)
+    image_credit: ที่มาและสิทธิ์ใช้งาน     (required with image)
+    ---
+    One or two short paragraphs shown on the front page.
+
+    <!--more-->
+
+    The rest. Supports paragraphs, "- " lists, **bold**, [text](https://...) and [text](#s-YYYY-MM-DD-slug).
+
+File name: `NN-english-slug.md`. `NN` sets the order; the slug is the story's address.
+
+## _day.md
+
+    ---
+    title: สรุปเช้านี้ใน 5 บรรทัด
+    date: 2026-12-28T08:00+07:00
+    figures:                            (three: name | value | change)
+      - S&P 500 | 7,430.93 | +0.71%
+    figures_note: ปิดวันที่ 24 ธ.ค.
+    watch:                              (date | what | optional slug of a story in the same issue)
+      - 29 ธ.ค. | ครม. นัดสุดท้ายของปี | shop-dee
+    ---
+    - [ข้อความลิงก์](#s-2026-12-28-senate-case) หนึ่งบรรทัดต่อเรื่องสำคัญ

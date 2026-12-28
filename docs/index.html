@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ข่าวเช้า</title>
+<meta name="claude:search" content="ข่าวเช้า เว็บอ่านข่าวรายวันภาษาไทย รวมข่าวเทคโนโลยี หุ้นสหรัฐ สุขภาพ การเมืองไทย กระแส และธุรกิจ เลือกดูตามวัน หมวด แท็ก หรือค้นหาได้ ออกแบบสำหรับมือถือก่อน มีแถบเมนูล่าง หน้าตาแนวบล็อกข่าวไอที หัวข่าวแถบสีน้ำเงิน เมนูดำตัวอักษรเขียว มีแถบข้าง A Thai daily news blog and morning digest.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="สรุปข่าวรายวันภาษาไทย เทคโนโลยี หุ้นสหรัฐ สุขภาพ การเมืองไทย กระแส และธุรกิจ พร้อมลิงก์ต้นทางทุกเรื่อง">
+<meta property="og:title" content="ข่าวเช้า"><meta property="og:description" content="สรุปข่าวรายวันภาษาไทย พร้อมลิงก์ต้นทางทุกเรื่อง">
+<meta name="theme-color" content="#004265">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ccircle cx='25' cy='25' r='25' fill='%23ffb01f'/%3E%3Cpath d='M0 32h50A25 25 0 0 1 0 32Z' fill='%23002c45'/%3E%3Cpath d='M13 32a12 12 0 0 1 24 0Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Noto+Sans+Thai+Looped:wght@400;700&display=swap">
+<style>
+/* สีและขนาดหลักอยู่ตรงนี้ที่เดียว เปลี่ยนหน้าตาเว็บเริ่มจากส่วนนี้ */
+:root{color-scheme:light dark;
+--page:light-dark(#e9e9e9,#14181c);--card:light-dark(#fff,#1f262d);--ink:light-dark(#3b3b3b,#d6dbe0);--line:light-dark(#ccc,#3a444e);
+--bar:light-dark(#004265,#004a72);--nav:#000;--green:#05da7d;--link:light-dark(#375ab6,#8fb0ff);--pill:light-dark(#ececec,#2b343d);
+--hot:light-dark(#ff9700,#e08a10);--hotbg:light-dark(#fff3d3,#33291a);--hotline:light-dark(#fdd835,#8a6a1c);
+--pager:#232742;--on:#375ab6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+/* มือถือเป็นหลัก จอกว้างอยู่ใน @media ด้านล่าง */
+html{scroll-padding-top:58px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.7 Inter,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif;overflow-x:clip;overflow-wrap:break-word;padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+a{color:var(--link);text-decoration:none}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button{font:inherit;cursor:pointer}
+.w{width:min(1032px,100%);margin:auto;padding-inline:12px}
+header{background:var(--bar)}
+header .w{padding-block:10px;display:grid;gap:10px}
+.logo{display:flex;align-items:center;gap:8px;color:#fff;font-size:25px;font-weight:700;line-height:1.3;white-space:nowrap}
+.logo svg{width:38px;height:38px;flex:none}
+.board{background:#000;color:#fff;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;padding:8px 10px}
+.board b{display:block;font-size:15px;line-height:1.35;font-variant-numeric:tabular-nums}.board i{display:block;font-style:normal;font-size:13px;line-height:1.35;color:var(--green)}
+.board .down{color:#ff8d7e}.board span{display:block;font-size:13px;line-height:1.4;color:#c9d2d8}.board p{grid-column:1/-1;margin:2px 0 0;font-size:13px;line-height:1.4;color:#c9d2d8}
+nav.top{background:var(--nav);position:sticky;top:0;z-index:2}
+nav.top .w{display:flex;overflow-x:auto;scrollbar-width:none;padding-inline:4px}
+nav.top .w::-webkit-scrollbar{display:none}
+nav.top a{color:var(--green);flex:none;padding:0 10px;height:46px;display:flex;align-items:center}
+nav.top a[aria-current]{color:#fff;box-shadow:inset 0 -3px var(--green)}
+.cols{padding-block:16px 28px}
+.crumb{margin:0 0 4px;font-size:15px}.crumb a{display:inline-block;padding-block:8px}.crumb span{margin-inline:8px}
+.head{margin:0 0 10px;font-size:19px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;margin-bottom:14px;overflow:hidden}
+.card h2{margin:-1px -1px 0;background:var(--bar);font-size:17.5px;line-height:1.6}
+.card h2,.card h2 a{color:#fff}.card h2 a{display:block}.card h2 a,.card h2.plain{padding:8px 14px 7px}
+.meta{padding:10px 14px 0;font-size:14px;line-height:1.95}
+.pill{background:var(--pill);border:1px solid var(--line);border-radius:5px;padding:2px 7px 2px 5px;margin-right:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.meta a{padding-block:4px}
+.body{padding:10px 14px 2px}.body p{margin:0 0 16px}.body ul{margin:0 0 16px;padding-left:20px}.body li{margin-bottom:8px}
+.card footer{border-top:2px solid var(--line);font-size:15px;display:flex;align-items:center;gap:8px;padding-inline:14px}
+.card footer a{padding:9px 14px 9px 0;min-height:44px}.card footer:not(:has(a)){padding-block:9px}
+.hot{background:var(--hotbg);border-color:var(--hotline)}.hot h2{background:var(--hot);color:#1d1300}.hot footer{border-color:var(--hotline)}
+.hot li a{font-weight:700}
+figure{margin:0 0 16px}figure img{max-width:100%;display:block}figcaption{font-size:14px}
+.bars{margin:0 0 16px;padding:0;font-size:15px}.bars dd{margin:0 0 8px}.bars .t{background:var(--pill);height:16px}.bars .t i{display:block;height:100%;background:var(--bar)}
+.bars .v{text-align:right;font-size:14px}
+#side section{background:var(--card);padding:0 14px 14px;margin-bottom:14px}
+#side h3{margin:0 0 10px -14px;display:table;background:var(--green);color:#004265;font-size:17px;line-height:1.7;padding:2px 11px;border-radius:0 5px 5px 0}
+#side ul{margin:0;padding-left:20px}#side li{margin-bottom:8px}
+.tags{display:flex;flex-wrap:wrap;gap:0 16px}.tags a{padding-block:8px}
+#find{background:#004265;color:#fff;padding:16px 14px;display:grid;gap:4px}
+aside #find{display:none}
+#find label{margin-top:6px}#find input,#find select{font:16px Inter,"Noto Sans Thai Looped","Noto Sans Thai",sans-serif;height:46px;width:100%;padding:0 10px;border:1px solid #9aa;border-radius:0;background:#fff;color:#222;color-scheme:light}
+#find button{justify-self:start;margin-top:14px;background:#efefef;color:#111;border:0;padding:0 20px;height:46px}
+.pager{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:22px 0}
+.pager a{background:var(--pager);color:#fff;padding:0 14px;height:44px;display:flex;align-items:center;font-size:15px}.pager a[aria-current]{background:var(--on)}
+.site{background:#004265;color:#e4ebef;font-size:15px;padding-block:14px 26px}
+.site h2{color:var(--green);font-size:18px;font-weight:400;margin:8px 0 0}.site p{margin:0 0 8px}.site a{color:#e4ebef;display:block;padding-block:8px}
+/* แถบล่างบนมือถือ กดถึงด้วยนิ้วโป้ง */
+.dock{position:fixed;inset:auto 0 0;z-index:3;background:#000;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid #333}
+.dock button{background:none;border:0;color:var(--green);height:60px;font-size:13px;line-height:1.4;display:grid;justify-items:center;align-content:center;gap:2px;padding:0}
+.dock svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+dialog{border:0;padding:0;width:100%;max-width:none;margin:auto 0 0;max-height:78dvh;overflow:auto;background:var(--card);color:var(--ink);border-radius:12px 12px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+dialog.top{margin:0 0 auto;border-radius:0 0 12px 12px}
+dialog::backdrop{background:#0009}
+.sheet{display:flex;justify-content:space-between;align-items:center;background:var(--bar);color:#fff;padding-left:14px;font-weight:700;position:sticky;top:0}
+.sheet button{background:none;border:0;color:#fff;height:50px;padding:0 16px}
+.pick{display:grid}.pick a{padding:0 14px;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.pick a[aria-current]{background:var(--pill);font-weight:700}.pick small{font-size:14px;color:var(--ink);font-weight:400;white-space:nowrap}
+.pick+.tags{padding:8px 14px 16px}
+#up{display:none}
+.none{padding:18px 15px}
+@media(hover:hover){a:hover{text-decoration:underline}.logo:hover,.pager a:hover{text-decoration:none}}
+@media(min-width:900px){
+body{font-size:15px;line-height:1.55;padding-bottom:0}.w{padding-inline:16px}
+header .w{display:flex;align-items:center;justify-content:space-between;min-height:114px}
+.logo{font-size:33px}.logo svg{width:50px;height:50px}
+.board{padding:12px 20px;gap:2px 34px;grid-template-columns:repeat(3,auto)}.board b{display:inline;font-size:19px}.board i{display:inline;margin-left:7px}
+nav.top{position:static}nav.top .w{padding-inline:7px}
+.cols{display:grid;grid-template-columns:minmax(0,637px) minmax(0,336px);gap:27px;padding-block:34px 48px;align-items:start}
+.body p,.body ul{margin-bottom:20px}.body li{margin-bottom:5px}.meta{font-size:15px}
+aside #find{display:grid;padding:18px}
+#side section{margin:0;padding-top:10px}
+.site .w{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.dock{display:none}
+#up:not([hidden]){display:block;position:fixed;right:10px;bottom:10px;width:50px;height:50px;border-radius:50%;border:0;background:var(--on);color:#fff;font-size:22px}
+}
+</style>
+</head>
+<body>
+<header><div class="w">
+<a class="logo" href="#latest"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="25" fill="#ffb01f"/><path d="M0 32h50A25 25 0 0 1 0 32Z" fill="#002c45"/><path d="M13 32a12 12 0 0 1 24 0Z" fill="#fff"/><path d="M25 8v7M10 15l5 5M40 15l-5 5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M12 38h26M17 43h16" stroke="#ffb01f" stroke-width="2.5" stroke-linecap="round"/></svg>ข่าวเช้า</a>
+<div class="board" id="board" aria-label="ตัวเลขตลาด" hidden></div>
+</div></header>
+<nav class="top" aria-label="หมวดข่าว"><div class="w" id="nav"></div></nav>
+<div class="w cols">
+<main id="main"><p class="none">กำลังโหลดข่าว</p></main>
+<aside id="aside">
+<form id="find" role="search"><label for="q">ค้นหาข่าวทุกฉบับ</label><input id="q" type="search" autocomplete="off" placeholder="เช่น Micron หรือ e-Tax"><label for="day">เลือกฉบับ</label><select id="day"></select><button type="submit">ค้นหา</button></form>
+<div id="side"></div>
+</aside>
+</div>
+<div class="site"><div class="w">
+<div><h2>เกี่ยวกับข่าวเช้า</h2><p>สรุปข่าวรายวัน เรียบเรียงโดย Claude ซึ่งเป็น AI จากแหล่งข่าวที่ลิงก์ไว้ในแต่ละเรื่อง อาจมีข้อผิดพลาด ควรเช็กกับต้นทางก่อนนำไปใช้</p></div>
+<div><h2>ฉบับล่าสุด</h2><div id="recent"></div></div>
+<div><h2>ข้อควรรู้</h2><p>ข่าวหุ้นและสุขภาพเป็นข้อมูลเพื่อความเข้าใจ ไม่ใช่คำแนะนำซื้อขายหรือคำแนะนำทางการแพทย์ ผู้ถูกกล่าวหาในข่าวคดียังไม่ถูกตัดสินว่าผิด จนกว่าจะมีคำพิพากษา</p></div>
+</div></div>
+<nav class="dock" aria-label="เมนูหลัก">
+<button type="button" id="b-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M5 9l2.5 2.5M19 9l-2.5 2.5"/></svg>ล่าสุด</button>
+<button type="button" id="b-cats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>หมวด</button>
+<button type="button" id="b-days"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 11h16M8 3v5M16 3v5"/></svg>เลือกวัน</button>
+<button type="button" id="b-find"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>ค้นหา</button>
+</nav>
+<dialog id="sheet" aria-labelledby="sheet-t"><div class="sheet"><span id="sheet-t"></span><button type="button" id="sheet-x">ปิด</button></div><div id="sheet-b"></div></dialog>
+<button id="up" type="button" aria-label="กลับขึ้นบน" hidden>↑</button>
+<script>
+{
+const CATS={tech:'เทคโนโลยี',stocks:'หุ้นสหรัฐ',health:'สุขภาพและยา',thai:'การเมืองไทย',trending:'กระแส',business:'ธุรกิจ'};
+const $=id=>document.getElementById(id);
+// สร้าง element โดยใส่ข้อความเป็น textContent เสมอ ข้อมูลข่าวจึงไม่กลายเป็นโค้ด
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const k in props){if(k==='class')n.className=props[k];else if(props[k]!=null&&props[k]!==false)n.setAttribute(k,props[k]===true?'':props[k])}n.append(...kids.flat(Infinity).filter(k=>k!=null&&k!==false));return n};
+const link=(text,url)=>/^https?:\/\//.test(url)?el('a',{href:url,target:'_blank',rel:'noopener noreferrer'},text):/^#[a-z0-9-]+$/.test(url)?el('a',{href:url},text):text;
+const slug=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const at=d=>new Date(d.length===10?d+'T12:00+07:00':d);
+const fmt=(d,o)=>new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',...o}).format(at(d));
+const dFull=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),dShort=d=>fmt(d,{day:'numeric',month:'short'});
+const when=d=>fmt(d,{day:'numeric',month:'short',year:'numeric'})+(d.length>10?' - '+fmt(d,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'');
+// Markdown เท่าที่ใช้: ย่อหน้า รายการ - ตัวหนา ** และลิงก์
+const inline=s=>{const out=[];let last=0;for(const m of s.matchAll(/\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)/g)){out.push(s.slice(last,m.index));out.push(m[1]?el('b',{},m[1]):link(m[2],m[3]));last=m.index+m[0].length}out.push(s.slice(last));return out.filter(x=>x!=='')};
+const md=t=>t.split(/\n{2,}/).filter(b=>b.trim()).map(b=>/^- /.test(b.trim())?el('ul',{},b.trim().split('\n').map(l=>el('li',{},inline(l.replace(/^- /,''))))):el('p',{},inline(b.replace(/\n/g,' ').trim())));
+const bars=rows=>{const max=Math.max(...rows.map(r=>r[1]),1e-9);return el('dl',{class:'bars'},rows.map(r=>[el('dt',{},r[0]),el('dd',{},el('div',{class:'t'},el('i',{style:`width:${Math.max(r[1]/max*100,r[1]?1:0).toFixed(1)}%`})),el('div',{class:'v'},r[2]))]))};
+let days=[],stories=[],q='';
+const meta=s=>el('div',{class:'meta'},el('span',{class:'pill'},'จาก ',link(...s.sources[0]),' เมื่อ ',el('time',{datetime:s.date},when(s.date))),' แท็ก: ',s.tags.flatMap((t,i)=>[i?', ':'',el('a',{href:'#t-'+slug(t)},t)]));
+const card=s=>{const [intro,rest]=s.body.split('<!--more-->');return el('article',{class:'card'},el('h2',{},el('a',{href:'#s-'+s.id},s.title)),meta(s),el('div',{class:'body'},md(intro)),el('footer',{},el('a',{href:'#s-'+s.id},rest?'อ่านต่อ':'เปิดเรื่องนี้'),`  (ที่มา ${s.sources.length} แห่ง)`))};
+const crumb=(...parts)=>el('p',{class:'crumb'},el('a',{href:'#latest'},'หน้าแรก'),parts.flatMap(p=>[el('span',{'aria-hidden':'true'},'›'),p]));
+const pager=(list,cur,label,href)=>{const i=list.indexOf(cur),from=Math.max(0,Math.min(i-3,list.length-7)),p=el('nav',{class:'pager','aria-label':'เลือกฉบับ'});
+ if(i>0)p.append(el('a',{href:href(list[i-1])},'‹ ใหม่กว่า'));
+ list.slice(from,from+7).forEach(d=>p.append(el('a',{href:href(d),'aria-current':d===cur?'page':null},label(d))));
+ if(i<list.length-1)p.append(el('a',{href:href(list[i+1])},'เก่ากว่า ›'));return p};
+const views={
+ day(d){const info=days.find(x=>x.day===d);if(!info)return missing();const own=stories.filter(s=>s.day===d);
+  return [el('h1',{class:'head'},'ฉบับ'+dFull(d)),info.body&&el('article',{class:'card hot'},el('h2',{class:'plain'},info.title),el('div',{class:'body'},md(info.body)),el('footer',{},`ฉบับนี้มี ${own.length} เรื่อง`)),own.map(card),pager(days.map(x=>x.day),d,dShort,x=>'#d-'+x)]},
+ story(id){const s=stories.find(x=>x.id===id);if(!s)return missing();const own=stories.filter(x=>x.day===s.day),i=own.indexOf(s);
+  return [crumb(el('a',{href:'#d-'+s.day},'ฉบับ '+dShort(s.day)),el('a',{href:'#c-'+s.category},CATS[s.category])),
+   el('article',{class:'card'},el('h2',{class:'plain'},s.title),meta(s),el('div',{class:'body'},s.image&&el('figure',{},el('img',{src:s.image,alt:s.title}),el('figcaption',{},'ภาพ: '+s.credit)),md(s.body.replace('<!--more-->','\n\n')),s.bars&&bars(s.bars),el('p',{},'ที่มา - ',s.sources.flatMap((x,k)=>[k?', ':'',link(...x)])))),
+   el('nav',{class:'pager','aria-label':'เรื่องอื่นในฉบับ'},i>0&&el('a',{href:'#s-'+own[i-1].id},'‹ เรื่องก่อนหน้า'),el('a',{href:'#d-'+s.day},'กลับไปฉบับนี้'),i<own.length-1&&el('a',{href:'#s-'+own[i+1].id},'เรื่องถัดไป ›'))]},
+ list(title,found,empty='ยังไม่มีข่าวในหมวดนี้'){return [crumb(title),el('h1',{class:'head'},`${title} (${found.length} เรื่อง)`),found.length?found.map(card):el('div',{class:'card none'},empty)]}
+};
+const missing=()=>[crumb('ไม่พบหน้านี้'),el('div',{class:'card none'},'ไม่พบเรื่องนี้ อาจเป็นข่าวเก่าที่ถูกลบตามรอบแล้ว ',el('a',{href:'#latest'},'ไปฉบับล่าสุด'))];
+const topTags=()=>{const n={};stories.forEach(s=>s.tags.forEach(t=>n[t]=(n[t]||0)+1));return Object.entries(n).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,14).map(([t,c])=>el('a',{href:'#t-'+slug(t)},`${t} (${c})`))};
+const block=(title,...kids)=>el('section',{},el('h3',{},title),kids);
+function side(d){const info=days.find(x=>x.day===d),own=stories.filter(s=>s.day===d),out=[];
+ if(info.watch.length)out.push(block('ต้องตามต่อ',el('ul',{},info.watch.map(w=>el('li',{},el('b',{},w[0]+' '),w[2]?el('a',{href:`#s-${d}-${w[2]}`},w[1]):w[1])))));
+ const tick=own.flatMap(s=>s.tickers.map(t=>[t,s])).filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i);
+ if(tick.length)out.push(block('หุ้นในฉบับนี้',el('div',{class:'tags'},tick.map(([t,s])=>el('a',{href:'#s-'+s.id},t)))));
+ out.push(block('แท็กที่พบบ่อย',el('div',{class:'tags'},topTags())));
+ out.push(block('ข่าวฉบับนี้แยกตามหมวด',bars(Object.keys(CATS).map(c=>[CATS[c],own.filter(s=>s.category===c).length]).filter(x=>x[1]).map(([l,c])=>[l,c,`${Math.round(c/own.length*100)}% (${c} เรื่อง)`]))));
+ $('side').replaceChildren(...out);
+ $('board').hidden=!info.figures.length;
+ $('board').replaceChildren(...info.figures.map(f=>el('div',{},el('span',{},f[0]),el('b',{},f[1]),el('i',{class:/^[-−]/.test(f[2]||'')?'down':''},f[2]||''))),el('p',{},info.note));
+ $('day').value=d}
+function show(scroll){const h=location.hash.slice(1),latest=days[0].day;let view,d=latest,cat='';
+ if(q){const k=q.toLowerCase();view=views.list(`ผลค้นหา "${q}"`,stories.filter(s=>(s.title+' '+s.body+' '+s.tags.join(' ')+' '+s.tickers.join(' ')).toLowerCase().includes(k)),'ไม่พบข่าวที่ตรงกับคำนี้ ลองคำที่สั้นลง')}
+ else if(h.startsWith('s-')){const s=stories.find(x=>x.id===h.slice(2));if(s){d=s.day;cat=s.category}view=views.story(h.slice(2))}
+ else if(h.startsWith('c-')&&CATS[h.slice(2)]){cat=h.slice(2);view=views.list(CATS[cat],stories.filter(s=>s.category===cat))}
+ else if(h.startsWith('t-')){const t=h.slice(2),f=stories.filter(s=>s.tags.some(x=>slug(x)===t));view=views.list('แท็ก '+(f[0]?.tags.find(x=>slug(x)===t)||t),f,'ไม่พบข่าวในแท็กนี้')}
+ else{if(h.startsWith('d-'))d=h.slice(2);cat=h.startsWith('d-')&&d!==latest?'-':'home';view=views.day(d);if(!days.some(x=>x.day===d))d=latest}
+ $('main').replaceChildren(...view.flat().filter(Boolean));side(d);
+ $('nav').replaceChildren(...[['home','ล่าสุด','#latest'],...Object.entries(CATS).map(([k,v])=>[k,v,'#c-'+k])].map(([k,v,u])=>el('a',{href:u,'aria-current':k===cat?'page':null},v)));
+ const on=$('nav').querySelector('[aria-current]');if(on)$('nav').scrollLeft=on.offsetLeft-60;
+ if(scroll)scrollTo(0,0)}
+const go=hash=>{q='';$('q').value='';if(location.hash===hash)show(true);else location.hash=hash};
+addEventListener('hashchange',()=>{if(days.length){q='';$('q').value='';show(true)}});
+// ลิงก์ที่ชี้มาหน้าเดิมขณะค้นหาอยู่ ต้องปิดผลค้นหาเอง เพราะ hash ไม่เปลี่ยน
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(a&&days.length&&a.getAttribute('href')===(location.hash||'#latest')){e.preventDefault();go(a.getAttribute('href'))}});
+const sheet=$('sheet'),shut=()=>sheet.open&&sheet.close();
+function open(title,...kids){sheet.className='';$('sheet-t').textContent=title;$('sheet-b').replaceChildren(...kids);sheet.showModal();sheet.scrollTop=0}
+const pick=rows=>el('div',{class:'pick'},rows.map(([t,u,n,on])=>el('a',{href:u,'aria-current':on?'page':null},t,el('small',{},n+' เรื่อง'))));
+$('b-new').addEventListener('click',()=>go('#latest'));
+$('b-days').addEventListener('click',()=>{if(days.length)open('เลือกฉบับ',pick(days.map(d=>[dFull(d.day),'#d-'+d.day,stories.filter(s=>s.day===d.day).length,d.day===$('day').value])))});
+$('b-cats').addEventListener('click',()=>{if(days.length)open('เลือกหมวด',pick(Object.entries(CATS).map(([k,v])=>[v,'#c-'+k,stories.filter(s=>s.category===k).length,location.hash==='#c-'+k])),el('div',{class:'tags'},topTags()))});
+$('b-find').addEventListener('click',()=>{open('ค้นหา',$('find'));sheet.className='top';$('q').focus()});
+$('sheet-x').addEventListener('click',shut);
+sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.closest('a'))shut()});
+sheet.addEventListener('close',()=>{if(sheet.contains($('find')))$('aside').prepend($('find'))});
+$('find').addEventListener('submit',e=>{e.preventDefault();shut();q=$('q').value.trim();show(true)});
+$('q').addEventListener('input',()=>{if(!$('q').value&&q){q='';show()}});
+$('day').addEventListener('change',()=>{shut();go('#d-'+$('day').value)});
+$('up').addEventListener('click',()=>scrollTo(0,0));
+addEventListener('scroll',()=>{$('up').hidden=scrollY<500},{passive:true});
+async function start(kept){try{const r=await fetch('news.json',{cache:'no-cache'});if(!r.ok)throw 0;const all=await r.json();
+  days=all.filter(x=>x.type==='day');stories=all.filter(x=>x.type==='story');
+  $('day').replaceChildren(...days.map(d=>el('option',{value:d.day},dFull(d.day))));
+  $('recent').replaceChildren(...days.slice(0,5).map(d=>el('a',{href:'#d-'+d.day},dFull(d.day))));
+  if(kept?.q){q=kept.q;$('q').value=q}
+  show()}
+ catch{$('main').replaceChildren(el('div',{class:'card none'},'โหลดข่าวไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง'))}}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({q}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
