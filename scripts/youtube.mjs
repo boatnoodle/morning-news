@@ -18,8 +18,8 @@ const PLANS = [
   { model: BEST[0], processing: LIGHT, waits: [20_000] },
   { model: BEST[0], processing: 'auto' },      // ใช้เมื่อแบบแรกถูกปฏิเสธ (400)
   { model: BEST[1], processing: LIGHT },                    // ใช้เมื่อโควตาเต็มหรือระบบไม่ว่าง
-  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high', waits: [20_000] }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
-  { model: 'gemini-3.1-flash-lite', processing: LIGHT, thinking: 'medium', waits: [20_000] },
+  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high', waits: [20_000, 60_000, 90_000] }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
+  // อย่าเติม gemini-3.1-flash-lite: ลองกับคลิปจริงแล้วสรุปผิดความหมาย ไม่มีสรุปดีกว่าสรุปผิด
 ];
 const str = { type: 'string' };
 const SCHEMA = {
@@ -136,7 +136,7 @@ async function summarize(ctx, video, plans) {
 
 export async function run({ channels, prev, ytKey, geminiKey, fetch: fetchFn = fetch, now = Date.now, log = console.log, sleep = ms => new Promise(r => setTimeout(r, ms)) }) {
   const start = now(), ctx = { ytKey, geminiKey, fetch: fetchFn, now, log, sleep, since: start - KEEP_HOURS * 3600e3, deadline: start + TOTAL_MS };
-  const done = new Map((Array.isArray(prev?.videos) ? prev.videos : []).filter(v => v?.summary && Date.parse(v.published) >= ctx.since).map(v => [v.id, v]));
+  const done = new Map((Array.isArray(prev?.videos) ? prev.videos : []).filter(v => v?.summary && PLANS.some(p => p.model === v.model) && Date.parse(v.published) >= ctx.since).map(v => [v.id, v]));
   const videos = [], problems = [];
   const problem = (where, e) => { if (!(e instanceof ApiError)) throw e; problems.push({ where, status: e.status, code: e.code, retry: transient(e) }); };
   for (const ch of channels) {
