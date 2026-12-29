@@ -20,6 +20,10 @@ jobs:
       - name: Read the previous digest
         run: |
           if git fetch --depth 1 origin youtube-inbox; then git show FETCH_HEAD:youtube.json > "$RUNNER_TEMP/prev.json" || rm -f "$RUNNER_TEMP/prev.json"; fi
+      - name: Diagnose (temporary)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/diag.mjs; exit 1
       - name: Find and summarize new videos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
