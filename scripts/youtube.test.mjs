@@ -41,7 +41,7 @@ test('key ไปทาง header เท่านั้น ไม่อยู่�
   assert.ok(w.calls.every(c => c.init.headers['x-goog-api-key'] === (c.body ? 'GM-SECRET' : 'YT-SECRET')));
 });
 test('คลิปที่สรุปแล้วไม่ถูกสรุปซ้ำ และหลุดเมื่อเกิน 72 ชั่วโมง', async () => {
-  const prev = { videos: [{ ...vid('aaaaaaaaaaa', 5), published: vid('', 5).at, summary: 'old', model: 'gemini-3.8-flash', channel: channels[0].name }, { id: 'zzzzzzzzzzz', published: vid('', 80).at, summary: 'x', channel: channels[0].name }] };
+  const prev = { videos: [{ ...vid('aaaaaaaaaaa', 5), published: vid('', 5).at, summary: 'old', model: 'gemini-3.8-flash', channel: channels[0].name }, { id: 'zzzzzzzzzzz', published: vid('', 80).at, summary: 'x', model: 'gemini-3.8-flash', channel: channels[0].name }] };
   const w = world([vid('aaaaaaaaaaa', 5)]), r = await w.go(prev);
   assert.equal(w.asked().length, 0); assert.deepEqual(r.videos.map(v => [v.id, v.summary]), [['aaaaaaaaaaa', 'old']]);
 });
@@ -68,7 +68,7 @@ test('คำตอบที่ไม่ได้มาจากการอ่�
     { const r = await world([vid('aaaaaaaaaaa', 5)], g).go(); assert.equal(r.videos.length, 0); assert.equal(r.problems.length, 1); }
 });
 test('YouTube ล่ม ใช้สรุปรอบก่อนที่ยังไม่เก่า', async () => {
-  const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'old', channel: channels[0].name }] };
+  const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'old', model: 'gemini-3.5-flash-lite', channel: channels[0].name }] };
   const r = await world([], undefined, () => reply(403, { error: { errors: [{ reason: 'quotaExceeded' }] } })).go(prev);
   assert.equal(r.videos.length, 1); assert.deepEqual([r.problems[0].code, r.problems[0].retry], ['quotaExceeded', false]);
 });
@@ -82,6 +82,10 @@ test('สรุปจากรุ่นเล็กถูกทำใหม่�
 test('ประเด็นที่มาจากช่วงโฆษณาถูกตัด', async () => {
   const points = [...answer.points, { text: 'Builds are faster with ACME runners', kind: 'fact', time: '02:41', check: '' }];
   assert.equal((await world([vid('aaaaaaaaaaa', 5)], () => good(72000, { ...answer, points })).go()).videos[0].points.length, 2);
+});
+test('สรุปจากรุ่นที่เลิกใช้ไม่ถูกเก็บต่อ', async () => {
+  const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'wrong', model: 'gemini-3.1-flash-lite', channel: channels[0].name }] };
+  const r = await world([vid('aaaaaaaaaaa', 5)], () => reply(503, {})).go(prev); assert.deepEqual([r.videos.length, r.problems.length], [0, 1]);
 });
 test('ตัวช่วย', () => {
   assert.deepEqual(['PT1H2M3S', 'P0D', 'P1DT1S', undefined].map(seconds), [3723, 0, 86401, 0]);
