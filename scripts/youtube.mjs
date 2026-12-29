@@ -13,12 +13,12 @@ const GEMINI = 'https://generativelanguage.googleapis.com/v1/interactions';
 // เสียงเต็ม ภาพ 1 เฟรมต่อ 10 วินาที ราว 40 token ต่อวินาที คลิปหนึ่งชั่วโมงราว 140,000 token
 const LIGHT = { type: 'static', fps: 0.1, content_layers: ['audio', 'frames'] };
 // รุ่นหลักมักไม่ว่างชั่วครู่ (503) จึงรอแล้วลองซ้ำก่อนถอยไปรุ่นเล็กซึ่งสรุปหยาบกว่า รอบถัดไปจะลองทำใหม่ด้วยรุ่นหลัก
-const BEST = ['gemini-3.8-flash', 'gemini-3.6-flash'], WAITS = [20_000];
+const BEST = ['gemini-3.8-flash', 'gemini-3.6-flash'];
 const PLANS = [
-  { model: BEST[0], processing: LIGHT, waits: WAITS },
+  { model: BEST[0], processing: LIGHT, waits: [20_000] },
   { model: BEST[0], processing: 'auto' },      // ใช้เมื่อแบบแรกถูกปฏิเสธ (400)
-  { model: BEST[1], processing: LIGHT, waits: WAITS },   // ใช้เมื่อโควตาเต็มหรือระบบไม่ว่าง
-  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high' }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
+  { model: BEST[1], processing: LIGHT },                    // ใช้เมื่อโควตาเต็มหรือระบบไม่ว่าง
+  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high', waits: [20_000, 60_000] }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
 ];
 const str = { type: 'string' };
 const SCHEMA = {

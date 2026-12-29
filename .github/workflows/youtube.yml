@@ -23,7 +23,7 @@ jobs:
       - name: Diagnose (temporary)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/diag.mjs; exit 1
+        run: node scripts/diag.mjs
       - name: Find and summarize new videos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

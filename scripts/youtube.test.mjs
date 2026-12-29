@@ -51,7 +51,7 @@ test('จำกัด 3 คลิปใหม่ต่อรอบ', async () =>
 test('โควตาเต็มไปใช้รุ่นสำรอง ถ้ายังไม่ได้ถือเป็นปัญหาชั่วคราว', async () => {
   const full = () => reply(429, { error: { code: 'resource_exhausted', message: 'project 12345 leaked' } });
   let w = world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : full());
-  assert.equal((await w.go()).videos.length, 1); assert.deepEqual(w.asked().map(c => c.body.model.slice(7, 10)), ['3.8', '3.8', '3.6', '3.6', '3.5']); assert.deepEqual(w.slept, [20000, 20000]);
+  assert.equal((await w.go()).videos.length, 1); assert.deepEqual(w.asked().map(c => c.body.model.slice(7, 10)), ['3.8', '3.8', '3.6', '3.5']); assert.deepEqual(w.slept, [20000]);
   assert.equal(w.asked().at(-1).body.generation_config.thinking_level, 'high');
   w = world([vid('aaaaaaaaaaa', 5)], full); const r = await w.go();
   assert.deepEqual(r.problems.map(p => [p.status, p.code, p.retry]), [[429, 'resource_exhausted', true]]);

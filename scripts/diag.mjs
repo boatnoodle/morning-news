@@ -1,7 +1,7 @@
 // ชั่วคราว: หาสาเหตุ 503 ลบก่อนขึ้น main
 const key = process.env.GEMINI_API_KEY.trim(), V = 'https://www.youtube.com/watch?v=iG5mGnMM0zc';
 const L = { type: 'static', fps: 0.1, content_layers: ['audio', 'frames'] }, T = { type: 'static', content_layers: ['transcript'] };
-const t = [['gemini-3.8-flash'], ['gemini-3.6-flash'], ['gemini-3.5-flash-lite'], ['gemini-3.8-flash', 'auto'], ['gemini-3.6-flash', 'auto'], ['gemini-3.8-flash', T], ['gemini-3.5-flash-lite', L], ['gemini-3.5-flash-lite', L, 'high']];
+const t = [['gemini-3-flash-preview'], ['gemini-3-flash-preview', L], ['gemini-3.1-flash-lite', L], ['gemini-3.8-flash']]; const unused = [['gemini-3.8-flash'], ['gemini-3.6-flash'], ['gemini-3.5-flash-lite'], ['gemini-3.8-flash', 'auto'], ['gemini-3.6-flash', 'auto'], ['gemini-3.8-flash', T], ['gemini-3.5-flash-lite', L], ['gemini-3.5-flash-lite', L, 'high']];
 await Promise.all(t.map(async ([model, p, think]) => {
   const a = Date.now(); let out;
   try {
