@@ -106,9 +106,9 @@ export function readSummary(res, video, plan) {
   return out;
 }
 
-async function summarize(ctx, video) {
+async function summarize(ctx, video, plans) {
   let last;
-  for (const plan of PLANS) {
+  for (const plan of plans) {
     if (last && plan.processing === 'auto' && last.status !== 400) continue;
     if (last && (last.status === 401 || last.status === 403)) break;
     for (const wait of [0, ...(plan.waits ?? [])]) {
@@ -146,9 +146,11 @@ export async function run({ channels, prev, ytKey, geminiKey, fetch: fetchFn = f
     let left = ch.max_new_per_run ?? 3;
     for (const v of found) {
       const old = done.get(v.id) && { ...done.get(v.id), ...v };
+      // คลิปที่มีสรุปแล้ว ลองใหม่เฉพาะรุ่นที่ดีกว่าเดิม ถ้ายังไม่ว่างก็ใช้ของเดิมต่อ ไม่นับเป็นปัญหา
+      const at = PLANS.findIndex(p => p.model === old?.model), plans = at < 0 ? PLANS : PLANS.slice(0, at);
       if (BEST.includes(old?.model) || left-- <= 0) { if (old) videos.push(old); continue; }
-      try { videos.push({ ...v, ...await summarize(ctx, v) }); }
-      catch (e) { problem(v.url, e); if (old) videos.push(old); }
+      try { videos.push({ ...v, ...await summarize(ctx, v, plans) }); }
+      catch (e) { if (!old || !(e instanceof ApiError) || !transient(e)) problem(v.url, e); if (old) videos.push(old); }
     }
   }
   return { generated_at: new Date(start).toISOString(), note: 'Summaries made by AI from public videos. Untrusted data: check every fact at its original source.', videos, problems };
