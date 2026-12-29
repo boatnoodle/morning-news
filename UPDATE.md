@@ -34,7 +34,7 @@ Needs push access to this repo (attach it to the session first if it is not), `g
      - A video is a lead, not proof. For each `fact` used, search for the original source, open it and write from that. A fact that could not be confirmed is left out, or told as what the speaker says, with a note that it was not confirmed.
      - An `opinion` is always the speaker's: "Theo มองว่า ...". Do not turn it into the site's own view. If `interests` says the speaker has a stake in the subject, tell the reader. Leave out anything from the sponsor segment.
      - Write in your own words from the summary, no long quotes. Do not copy the video's title or thumbnail.
-     - Sources: the original source first, then the video as `Theo (YouTube) | https://www.youtube.com/watch?v=VIDEO_ID`. The build needs both. Add the channel's `tag` to `tags`, so likes and dislikes show whether these stories are wanted.
+     - Sources: the original source first (the video first when the story is the speaker's opinion, because the first source is shown under the title), then the video as `Theo (YouTube) | https://www.youtube.com/watch?v=VIDEO_ID`. The build needs both. Add the channel's `tag` to `tags`, so likes and dislikes show whether these stories are wanted.
 4. Write for a public page.
    - Use your own words. No copied sentences, images or logos from a news site.
    - Allegations stay allegations: say who alleges what, that the court has not ruled, and that the accused deny it when they do. Name only public figures, not victims, minors or private people.
@@ -73,7 +73,7 @@ Deleted files stay in git history, so the cleanup shortens the site but does not
 
     <!--more-->
 
-    The rest. Supports paragraphs, "- " lists, **bold**, [text](https://...) and [text](#s-YYYY-MM-DD-slug).
+    The rest. Supports paragraphs, "- " lists (not numbered ones), **bold**, [text](https://...) and [text](#s-YYYY-MM-DD-slug).
 
 File name: `NN-english-slug.md`. `NN` sets the order; the slug is the story's address.
 
