@@ -7,8 +7,6 @@ on:
     - cron: '23 22 * * *' # 05:23 น. เวลาไทย
     - cron: '41 23 * * *' # 06:41 น. เวลาไทย
   workflow_dispatch:
-  push: # ชั่วคราว ใช้ทดสอบก่อนขึ้น main แล้วลบออก
-    branches: [claude/youtube-theo-digest-f9yf5m]
 permissions:
   contents: write # เขียนได้เฉพาะ repo นี้ ใช้กับ branch youtube-inbox
 concurrency:
