@@ -18,7 +18,8 @@ const PLANS = [
   { model: BEST[0], processing: LIGHT, waits: [20_000] },
   { model: BEST[0], processing: 'auto' },      // ใช้เมื่อแบบแรกถูกปฏิเสธ (400)
   { model: BEST[1], processing: LIGHT },                    // ใช้เมื่อโควตาเต็มหรือระบบไม่ว่าง
-  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high', waits: [20_000, 60_000] }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
+  { model: 'gemini-3.5-flash-lite', processing: LIGHT, thinking: 'high', waits: [20_000] }, // ค่าเริ่มต้นของรุ่นเล็กคือแทบไม่คิด ลองจริงแล้วเอาโฆษณามาปนกับข่าว
+  { model: 'gemini-3.1-flash-lite', processing: LIGHT, thinking: 'medium', waits: [20_000] },
 ];
 const str = { type: 'string' };
 const SCHEMA = {
@@ -146,7 +147,7 @@ export async function run({ channels, prev, ytKey, geminiKey, fetch: fetchFn = f
     for (const v of found) {
       const old = done.get(v.id) && { ...done.get(v.id), ...v };
       if (BEST.includes(old?.model) || left-- <= 0) { if (old) videos.push(old); continue; }
-      try { const s = await summarize(ctx, v); videos.push(old && !BEST.includes(s.model) ? old : { ...v, ...s }); }
+      try { videos.push({ ...v, ...await summarize(ctx, v) }); }
       catch (e) { problem(v.url, e); if (old) videos.push(old); }
     }
   }

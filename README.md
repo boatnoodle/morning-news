@@ -23,7 +23,7 @@
 
 ## คลิปจาก YouTube
 
-`.github/workflows/youtube.yml` รันเวลา 05:23 และ 06:41 น. หาคลิปใหม่ด้วย YouTube Data API ให้ Gemini API สรุป แล้ววางผลใน branch `youtube-inbox` ซึ่งเก็บเฉพาะชุดล่าสุด ย้อนหลัง 72 ชั่วโมง ถ้าส่วนนี้ล้ม ข่าวเช้ายังออกตามปกติ
+`.github/workflows/youtube.yml` รันเวลา 03:37 05:23 และ 06:41 น. หาคลิปใหม่ด้วย YouTube Data API ให้ Gemini API สรุป แล้ววางผลใน branch `youtube-inbox` ซึ่งเก็บเฉพาะชุดล่าสุด ย้อนหลัง 72 ชั่วโมง ถ้าส่วนนี้ล้ม ข่าวเช้ายังออกตามปกติ
 
 ต้องมี secret สองตัวใน Settings > Secrets and variables > Actions คือ `YOUTUBE_API_KEY` และ `GEMINI_API_KEY` ถ้ายังไม่มี workflow จะจบโดยไม่ทำอะไร
 

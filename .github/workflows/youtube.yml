@@ -1,7 +1,9 @@
 name: YouTube digest
-# หาคลิปใหม่และสรุปก่อนรอบข่าวเช้า 07:43 น. รอบสองเก็บคลิปที่เพิ่งลงและลองซ้ำถ้ารอบแรกพลาด
+# หาคลิปใหม่และสรุปก่อนรอบข่าวเช้า 07:43 น. รอบหลังเก็บคลิปที่เพิ่งลง ลองซ้ำถ้า Gemini ไม่ว่าง
+# และทำสรุปจากรุ่นเล็กใหม่ด้วยรุ่นหลัก
 on:
   schedule:
+    - cron: '37 20 * * *' # 03:37 น. เวลาไทย
     - cron: '23 22 * * *' # 05:23 น. เวลาไทย
     - cron: '41 23 * * *' # 06:41 น. เวลาไทย
   workflow_dispatch:
@@ -20,10 +22,6 @@ jobs:
       - name: Read the previous digest
         run: |
           if git fetch --depth 1 origin youtube-inbox; then git show FETCH_HEAD:youtube.json > "$RUNNER_TEMP/prev.json" || rm -f "$RUNNER_TEMP/prev.json"; fi
-      - name: Diagnose (temporary)
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node scripts/diag.mjs
       - name: Find and summarize new videos
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}

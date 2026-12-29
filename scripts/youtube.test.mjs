@@ -75,7 +75,6 @@ test('YouTube ล่ม ใช้สรุปรอบก่อนที่ย�
 test('สรุปจากรุ่นเล็กถูกทำใหม่ด้วยรุ่นหลัก และไม่หายถ้ารุ่นหลักยังไม่ว่าง', async () => {
   const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'old', model: 'gemini-3.5-flash-lite', channel: channels[0].name }] };
   let r = await world([vid('aaaaaaaaaaa', 5)]).go(prev); assert.deepEqual([r.videos.length, r.videos[0].model, r.videos[0].summary !== 'old'], [1, 'gemini-3.8-flash', true]);
-  r = await world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : reply(503, {})).go(prev); assert.equal(r.videos[0].summary, 'old');
   r = await world([vid('aaaaaaaaaaa', 5)], () => reply(503, {})).go(prev); assert.deepEqual([r.videos[0].summary, r.problems.length], ['old', 1]);
 });
 test('ประเด็นที่มาจากช่วงโฆษณาถูกตัด', async () => {
