@@ -1,0 +1,42 @@
+name: YouTube digest
+# หาคลิปใหม่และสรุปก่อนรอบข่าวเช้า 07:43 น. รอบสองเก็บคลิปที่เพิ่งลงและลองซ้ำถ้ารอบแรกพลาด
+on:
+  schedule:
+    - cron: '23 22 * * *' # 05:23 น. เวลาไทย
+    - cron: '41 23 * * *' # 06:41 น. เวลาไทย
+  workflow_dispatch:
+  push: # ชั่วคราว ใช้ทดสอบก่อนขึ้น main แล้วลบออก
+    branches: [claude/youtube-theo-digest-f9yf5m]
+permissions:
+  contents: write # เขียนได้เฉพาะ repo นี้ ใช้กับ branch youtube-inbox
+concurrency:
+  group: youtube-digest
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Read the previous digest
+        run: |
+          if git fetch --depth 1 origin youtube-inbox; then git show FETCH_HEAD:youtube.json > "$RUNNER_TEMP/prev.json" || rm -f "$RUNNER_TEMP/prev.json"; fi
+      - name: Find and summarize new videos
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/youtube.mjs --prev "$RUNNER_TEMP/prev.json" --out "$RUNNER_TEMP/youtube.json"
+      - name: Replace the youtube-inbox branch
+        # commit เดียวไม่มีประวัติ เพราะเงื่อนไข YouTube API ไม่ให้เก็บข้อมูลที่ดึงมาเกิน 30 วัน
+        run: |
+          [ -f "$RUNNER_TEMP/youtube.json" ] || exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch --orphan inbox-new
+          cp "$RUNNER_TEMP/youtube.json" youtube.json
+          git add youtube.json
+          git commit -qm "YouTube digest"
+          git push --force origin HEAD:refs/heads/youtube-inbox
+      - name: Fail when something needs fixing
+        run: |
+          [ -f youtube.json ] || exit 0
+          jq -e '[.problems[] | select(.retry | not)] | length == 0' youtube.json > /dev/null

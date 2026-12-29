@@ -10,6 +10,8 @@
     scripts/build.mjs                 ตรวจไฟล์ แล้วสร้าง docs/
     scripts/cleanup.mjs               ลบฉบับที่เก่ากว่า 31 วัน
     scripts/feedback.mjs              อ่านปุ่มชอบ/ไม่ชอบจาก issue แล้วสรุปลง feedback/
+    scripts/youtube.mjs               หาคลิปใหม่และสรุป รันใน GitHub Actions ก่อนรอบเช้า
+    sources/youtube-channels.json     ช่อง YouTube ที่ติดตาม
     feedback/                         ผลโหวตและสรุปความสนใจ สคริปต์เขียนเอง ห้ามแก้มือ
     docs/                             เว็บที่สร้างแล้ว GitHub Pages อ่านจากตรงนี้ ห้ามแก้มือ
 
@@ -18,6 +20,15 @@
     node scripts/build.mjs              สร้างเว็บ ถ้าไฟล์ผิดจะหยุดและบอกว่าผิดตรงไหน
     node scripts/cleanup.mjs            ดูก่อนว่าจะลบอะไร ยังไม่ลบ
     node scripts/cleanup.mjs --apply    ลบจริง
+
+## คลิปจาก YouTube
+
+`.github/workflows/youtube.yml` รันเวลา 05:23 และ 06:41 น. หาคลิปใหม่ด้วย YouTube Data API ให้ Gemini API สรุป แล้ววางผลใน branch `youtube-inbox` ซึ่งเก็บเฉพาะชุดล่าสุด ย้อนหลัง 72 ชั่วโมง ถ้าส่วนนี้ล้ม ข่าวเช้ายังออกตามปกติ
+
+ต้องมี secret สองตัวใน Settings > Secrets and variables > Actions คือ `YOUTUBE_API_KEY` และ `GEMINI_API_KEY` ถ้ายังไม่มี workflow จะจบโดยไม่ทำอะไร
+
+เพิ่มช่อง: ใส่อีกบรรทัดใน `sources/youtube-channels.json` ด้วย channel id ที่ขึ้นต้นด้วย UC
+ทดสอบด้วยข้อมูลสมมติ: `node --test scripts/youtube.test.mjs`
 
 ## ปุ่มชอบและไม่ชอบ
 

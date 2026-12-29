@@ -7,7 +7,8 @@ export const CATEGORIES = {
   thai: 'การเมืองไทย', trending: 'กระแส', business: 'ธุรกิจ',
 };
 export const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const SOCIAL = /(^|\.)(x|twitter|facebook|instagram|tiktok|threads|reddit|youtube)\.(com|net)$/;
+const SOCIAL = /(^|\.)((x|twitter|facebook|instagram|tiktok|threads|reddit|youtube)\.(com|net)|youtu\.be)$/;
+const VIDEO = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/; // คลิปจาก sources/youtube-channels.json ใช้ได้เมื่อมีแหล่งอื่นยืนยันด้วย
 
 function frontmatter(text, file) {
   const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -54,9 +55,10 @@ export function load(root) {
         const sources = meta.sources.map(s => {
           const [label, url] = cells(s);
           if (!url || !/^https?:\/\//.test(url)) throw new Error(`${file}: source ต้องเป็น "ชื่อ | https://..."`);
-          if (SOCIAL.test(new URL(url).hostname)) throw new Error(`${file}: ห้ามใช้โซเชียลเป็นแหล่งข่าว ${url}`);
+          if (SOCIAL.test(new URL(url).hostname) && !VIDEO.test(url)) throw new Error(`${file}: ห้ามใช้โซเชียลเป็นแหล่งข่าว ${url}`);
           return [label, url];
         });
+        if (sources.every(x => VIDEO.test(x[1]))) throw new Error(`${file}: ข่าวจากคลิปต้องมีแหล่งต้นทางอื่นอย่างน้อยหนึ่งแห่ง`);
         const s = { type: 'story', id: `${day}-${name[1]}`, day, title: meta.title, date: meta.date,
           category: meta.category, tags: meta.tags, tickers: meta.tickers || [], sources, body };
         if (meta.bars) s.bars = meta.bars.map(b => { const [l, v, t] = cells(b);
