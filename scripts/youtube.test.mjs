@@ -51,7 +51,8 @@ test('จำกัด 3 คลิปใหม่ต่อรอบ', async () =>
 test('โควตาเต็มไปใช้รุ่นสำรอง ถ้ายังไม่ได้ถือเป็นปัญหาชั่วคราว', async () => {
   const full = () => reply(429, { error: { code: 'resource_exhausted', message: 'project 12345 leaked' } });
   let w = world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : full());
-  assert.equal((await w.go()).videos.length, 1); assert.equal(w.asked().length, 4); assert.deepEqual(w.slept, [20000, 60000]);
+  assert.equal((await w.go()).videos.length, 1); assert.deepEqual(w.asked().map(c => c.body.model.slice(7, 10)), ['3.8', '3.8', '3.6', '3.6', '3.5']); assert.deepEqual(w.slept, [20000, 20000]);
+  assert.equal(w.asked().at(-1).body.generation_config.thinking_level, 'high');
   w = world([vid('aaaaaaaaaaa', 5)], full); const r = await w.go();
   assert.deepEqual(r.problems.map(p => [p.status, p.code, p.retry]), [[429, 'resource_exhausted', true]]);
   assert.ok(!JSON.stringify([r, w.logs]).includes('12345'));
@@ -76,6 +77,10 @@ test('สรุปจากรุ่นเล็กถูกทำใหม่�
   let r = await world([vid('aaaaaaaaaaa', 5)]).go(prev); assert.deepEqual([r.videos.length, r.videos[0].model, r.videos[0].summary !== 'old'], [1, 'gemini-3.8-flash', true]);
   r = await world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : reply(503, {})).go(prev); assert.equal(r.videos[0].summary, 'old');
   r = await world([vid('aaaaaaaaaaa', 5)], () => reply(503, {})).go(prev); assert.deepEqual([r.videos[0].summary, r.problems.length], ['old', 1]);
+});
+test('ประเด็นที่มาจากช่วงโฆษณาถูกตัด', async () => {
+  const points = [...answer.points, { text: 'Builds are faster with ACME runners', kind: 'fact', time: '02:41', check: '' }];
+  assert.equal((await world([vid('aaaaaaaaaaa', 5)], () => good(72000, { ...answer, points })).go()).videos[0].points.length, 2);
 });
 test('ตัวช่วย', () => {
   assert.deepEqual(['PT1H2M3S', 'P0D', 'P1DT1S', undefined].map(seconds), [3723, 0, 86401, 0]);
