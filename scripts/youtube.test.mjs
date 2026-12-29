@@ -13,7 +13,7 @@ const good = (tokens = 72000, a = answer) => reply(200, { status: 'completed', u
   steps: [{ type: 'thought' }, { type: 'model_output', content: [{ type: 'text', text: JSON.stringify(a) }] }] });
 
 function world(videos, gemini = () => good(), youtube) {
-  const calls = [], logs = [];
+  const calls = [], logs = [], slept = [];
   const fetch = async (url, init) => {
     const u = new URL(url); calls.push({ url, init, body: init.body && JSON.parse(init.body) });
     if (u.host === 'generativelanguage.googleapis.com') return gemini(calls.at(-1).body, calls);
@@ -23,7 +23,7 @@ function world(videos, gemini = () => good(), youtube) {
     const ids = u.searchParams.get('id').split(',');
     return reply(200, { items: videos.filter(v => ids.includes(v.id)).map(v => ({ id: v.id, snippet: { title: v.title ?? 'T', publishedAt: v.at, liveBroadcastContent: v.live }, contentDetails: { duration: v.dur }, status: { privacyStatus: v.priv } })) });
   };
-  return { calls, logs, go: prev => run({ channels, prev, ...KEYS, fetch, now: () => NOW, log: s => logs.push(s) }), asked: () => calls.filter(c => c.body) };
+  return { calls, logs, slept, go: prev => run({ channels, prev, ...KEYS, fetch, now: () => NOW, log: s => logs.push(s), sleep: async ms => { slept.push(ms); } }), asked: () => calls.filter(c => c.body) };
 }
 
 test('คลิปใหม่ถูกสรุป คลิปเก่า สด สั้น ไม่สาธารณะถูกข้าม', async () => {
@@ -41,7 +41,7 @@ test('key ไปทาง header เท่านั้น ไม่อยู่�
   assert.ok(w.calls.every(c => c.init.headers['x-goog-api-key'] === (c.body ? 'GM-SECRET' : 'YT-SECRET')));
 });
 test('คลิปที่สรุปแล้วไม่ถูกสรุปซ้ำ และหลุดเมื่อเกิน 72 ชั่วโมง', async () => {
-  const prev = { videos: [{ ...vid('aaaaaaaaaaa', 5), published: vid('', 5).at, summary: 'old', channel: channels[0].name }, { id: 'zzzzzzzzzzz', published: vid('', 80).at, summary: 'x', channel: channels[0].name }] };
+  const prev = { videos: [{ ...vid('aaaaaaaaaaa', 5), published: vid('', 5).at, summary: 'old', model: 'gemini-3.8-flash', channel: channels[0].name }, { id: 'zzzzzzzzzzz', published: vid('', 80).at, summary: 'x', channel: channels[0].name }] };
   const w = world([vid('aaaaaaaaaaa', 5)]), r = await w.go(prev);
   assert.equal(w.asked().length, 0); assert.deepEqual(r.videos.map(v => [v.id, v.summary]), [['aaaaaaaaaaa', 'old']]);
 });
@@ -51,7 +51,7 @@ test('จำกัด 3 คลิปใหม่ต่อรอบ', async () =>
 test('โควตาเต็มไปใช้รุ่นสำรอง ถ้ายังไม่ได้ถือเป็นปัญหาชั่วคราว', async () => {
   const full = () => reply(429, { error: { code: 'resource_exhausted', message: 'project 12345 leaked' } });
   let w = world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : full());
-  assert.equal((await w.go()).videos.length, 1); assert.equal(w.asked().length, 2);
+  assert.equal((await w.go()).videos.length, 1); assert.equal(w.asked().length, 4); assert.deepEqual(w.slept, [20000, 60000]);
   w = world([vid('aaaaaaaaaaa', 5)], full); const r = await w.go();
   assert.deepEqual(r.problems.map(p => [p.status, p.code, p.retry]), [[429, 'resource_exhausted', true]]);
   assert.ok(!JSON.stringify([r, w.logs]).includes('12345'));
@@ -70,6 +70,12 @@ test('YouTube ล่ม ใช้สรุปรอบก่อนที่ย�
   const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'old', channel: channels[0].name }] };
   const r = await world([], undefined, () => reply(403, { error: { errors: [{ reason: 'quotaExceeded' }] } })).go(prev);
   assert.equal(r.videos.length, 1); assert.deepEqual([r.problems[0].code, r.problems[0].retry], ['quotaExceeded', false]);
+});
+test('สรุปจากรุ่นเล็กถูกทำใหม่ด้วยรุ่นหลัก และไม่หายถ้ารุ่นหลักยังไม่ว่าง', async () => {
+  const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'old', model: 'gemini-3.5-flash-lite', channel: channels[0].name }] };
+  let r = await world([vid('aaaaaaaaaaa', 5)]).go(prev); assert.deepEqual([r.videos.length, r.videos[0].model, r.videos[0].summary !== 'old'], [1, 'gemini-3.8-flash', true]);
+  r = await world([vid('aaaaaaaaaaa', 5)], b => b.model.includes('lite') ? good() : reply(503, {})).go(prev); assert.equal(r.videos[0].summary, 'old');
+  r = await world([vid('aaaaaaaaaaa', 5)], () => reply(503, {})).go(prev); assert.deepEqual([r.videos[0].summary, r.problems.length], ['old', 1]);
 });
 test('ตัวช่วย', () => {
   assert.deepEqual(['PT1H2M3S', 'P0D', 'P1DT1S', undefined].map(seconds), [3723, 0, 86401, 0]);
