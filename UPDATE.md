@@ -21,6 +21,8 @@ Needs push access to this repo (attach it to the session first if it is not), `g
    - Always keep 2 or 3 stories outside the liked areas, so there is something new to react to. No vote is not a dislike.
    - Feedback changes what is chosen, never the facts, the sources rule or the no-advice rule.
    - tech: depth over overview. Hacker News front page and the linked articles, technical blogs, company announcements.
+     - From the issue of 2027-01-03, also read The Independent AI for leads, both lists: https://theindependentai.com/news and https://theindependentai.com/news?view=community. Recent days have no page of their own. Take the stories since the last issue.
+     - Its summaries are partly written by AI and many start from an X post. A story there is a lead, not proof: open the original source it cites (GitHub, company post, paper), write from that and list it first. Leave out a story whose only source is an X post. If the lists do not open, go on without them and say so in the run's report, not on the site.
    - stocks: single US companies. What the company does, why people talk about it, the figures. News only, never buy or sell advice.
    - health: pharma, biotech, longevity and healthspan.
    - thai: politics and things worth knowing. trending: what people in Thailand talk about.
