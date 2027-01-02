@@ -87,6 +87,25 @@ test('สรุปจากรุ่นที่เลิกใช้ไม่�
   const prev = { videos: [{ id: 'aaaaaaaaaaa', published: vid('', 5).at, summary: 'wrong', model: 'gemini-3.1-flash-lite', channel: channels[0].name }] };
   const r = await world([vid('aaaaaaaaaaa', 5)], () => reply(503, {})).go(prev); assert.deepEqual([r.videos.length, r.problems.length], [0, 1]);
 });
+test('หลายช่อง: สลับทีละคลิป มีเพดานความยาวรวม และช่องหนึ่งล่มไม่กระทบอีกช่อง', async () => {
+  const two = [channels[0], { id: 'UCsecond', name: 'Second', speaker: 'Sam', tag: 'Sam', max_new_per_run: 3 }];
+  const setup = (dur, broken) => {
+    const all = { UUa: ['a1', 'a2', 'a3', 'a4'], UUb: ['b1'] }, asked = [], full = id => id.padEnd(11, '_');
+    const fetch = async (url, init) => {
+      const u = new URL(url), p = u.searchParams;
+      if (init.body) { asked.push(JSON.parse(init.body).input[0].uri.split('v=')[1].slice(0, 2)); return good(720000, { ...answer, reacts_to: 'A post by Ann https://evil.example/' }); }
+      if (u.pathname.endsWith('/channels')) return p.get('id') === broken ? reply(500, {}) : reply(200, { items: [{ snippet: {}, contentDetails: { relatedPlaylists: { uploads: p.get('id') === 'UCsecond' ? 'UUb' : 'UUa' } } }] });
+      if (u.pathname.endsWith('/playlistItems')) return reply(200, { items: all[p.get('playlistId')].map((id, i) => ({ contentDetails: { videoId: full(id), videoPublishedAt: vid('', i + 1).at } })) });
+      return reply(200, { items: p.get('id').split(',').map(id => ({ id, snippet: { title: 'T', publishedAt: vid('', +id[1]).at, liveBroadcastContent: 'none' }, contentDetails: { duration: dur }, status: { privacyStatus: 'public' } })) });
+    };
+    return { asked, go: () => run({ channels: two, ...KEYS, fetch, now: () => NOW, log() {}, sleep: async () => {} }) };
+  };
+  let w = setup('PT30M'), r = await w.go();
+  assert.deepEqual(w.asked, ['a1', 'b1', 'a2', 'a3']); assert.deepEqual(r.problems, []);
+  const b = r.videos.find(v => v.id.startsWith('b1')); assert.deepEqual([b.speaker, b.reacts_to.startsWith('A post by Ann'), b.reacts_to.includes('evil')], ['Sam', true, false]);
+  w = setup('PT2H'); r = await w.go(); assert.deepEqual([w.asked, r.videos.length, r.problems.length], [['a1', 'b1'], 2, 0]);
+  w = setup('PT30M', channels[0].id); r = await w.go(); assert.deepEqual([w.asked, r.problems.map(p => p.where)], [['b1'], ['Theo (t3.gg)']]);
+});
 test('ตัวช่วย', () => {
   assert.deepEqual(['PT1H2M3S', 'P0D', 'P1DT1S', undefined].map(seconds), [3723, 0, 86401, 0]);
   assert.equal(clean('a\n\n[b](www.x.co/y)\u202e c', 50), 'ab( c'.replace('ab', 'a b'));
