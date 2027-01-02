@@ -40,6 +40,7 @@ Needs push access to this repo (attach it to the session first if it is not), `g
        - The build stops when one of these is broken, or when a story has only gathering sites as sources and no label. It cannot judge the subject: that check is yours.
      - Merge before writing. The same event will turn up on several of these pages: make it one story, from the original source, and check the last two issues so it does not return under another title. Many sites carrying the same post is not confirmation.
    - stocks: single US companies. What the company does, why people talk about it, the figures. News only, never buy or sell advice.
+     - From the issue of 2027-01-03, every issue has one story on memory chips, `NN-memory-watch.md`. `sources/memory-cycle.md` holds its form, where to look, and the figures known so far; update those figures in the same commit. Feedback can make it shorter, not remove it. The build stops when it is missing.
    - health: pharma, biotech, longevity and healthspan.
    - thai: politics and things worth knowing. trending: what people in Thailand talk about.
    - business: tax, e-Tax, QR payment, POS, Bank of Thailand.

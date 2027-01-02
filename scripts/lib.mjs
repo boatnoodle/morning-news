@@ -92,6 +92,8 @@ export function load(root) {
   for (const d of days) d.watch.forEach(w => { if (w[2] && !ids.has(`${d.day}-${w[2]}`)) errors.push(`content/${d.day}/_day.md: watch ชี้ไปข่าวที่ไม่มี ${w[2]}`); });
   const shaky = new Set(stories.filter(s => s.unconfirmed).map(s => s.id));
   for (const d of days) {
+    // เรื่องประจำทุกฉบับ ดู sources/memory-cycle.md
+    if (d.day >= '2027-01-03' && !stories.some(s => s.id === `${d.day}-memory-watch`)) errors.push(`content/${d.day}: ขาดเรื่องประจำ NN-memory-watch.md`);
     const n = stories.filter(s => s.unconfirmed && s.day === d.day).length;
     if (n > UNCONFIRMED_A_DAY) errors.push(`content/${d.day}: เรื่องที่ติดป้ายมี ${n} เรื่อง ลงได้ไม่เกิน ${UNCONFIRMED_A_DAY}`);
     for (const line of d.body.split('\n')) for (const m of line.matchAll(/\(#s-([^)]+)\)/g))
