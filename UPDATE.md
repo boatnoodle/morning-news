@@ -22,7 +22,7 @@ Needs push access to this repo (attach it to the session first if it is not), `g
    - Feedback changes what is chosen, never the facts, the sources rule or the no-advice rule.
    - tech: depth over overview. Hacker News front page and the linked articles, technical blogs, company announcements.
      - From the issue of 2027-01-03, also read The Independent AI for leads, both lists: https://theindependentai.com/news and https://theindependentai.com/news?view=community. Recent days have no page of their own. Take the stories since the last issue.
-     - Its summaries are partly written by AI and many start from an X post. A story there is a lead, not proof: open the original source it cites (GitHub, company post, paper), write from that and list it first. Leave out a story whose only source is an X post. If the lists do not open, go on without them and say so in the run's report, not on the site.
+     - Its summaries are partly written by AI and many start from an X post. A story there is a lead, not proof: open the original source it cites (GitHub, company post, paper), write from that and list it first. A story whose only source is an X post follows the `unconfirmed` rule below. If the lists do not open, go on without them and say so in the run's report, not on the site.
      - From the issue of 2027-01-03, also look at what Matt Pocock publishes: https://github.com/mattpocock/skills/releases, https://github.com/mattpocock/cookout/blob/main/CHANGELOG.md (it has no releases) and https://www.aihero.dev/posts. Open them in the browser: the fetch tool can return a copy that is weeks old. Seen up to 2 January 2027: skills v1.3.2, cookout 0.33.0, newest post 24 November 2026.
      - Write about them only when something new is worth telling, and not what `content/` already has. Cookout changes several times a week, so gather small changes into one story or leave them out. His opinions are his, and he sells courses on the subject: say so when it matters, and leave out course promotion. A page that does not open never holds up the issue; say so in the run's report.
      - From the issue of 2027-01-03, go through the AI makers' own pages in `sources/official-ai.md`, in the browser, for what is new since the last issue. Carry only what is new and worth knowing: a model, a price, a change that breaks or opens something for developers, a security or privacy notice. Partnerships, hiring and small updates stay out. A maker's benchmarks and comparisons are its own claims: say so, and add an independent test when there is one. Name the pages that failed in the run's report.
@@ -30,13 +30,20 @@ Needs push access to this repo (attach it to the session first if it is not), `g
        - AINews by Latent Space: https://latent.space/news/, newest issue on top, not every day.
        - Clauday, only "Super User Daily": https://clauday.com/super-user/ in the browser (the list needs a few seconds), newest on top. The edition's date can be a day ahead.
        - Digg, only https://digg.com/ai and https://digg.com/tech. The list shows names, and a story's own page shows the links behind it. Decline the optional cookies.
-     - Nearly everything on Clauday and in the AINews recap has only an X post behind it, and so do some Digg stories. The rule stands: find the original (GitHub, company post, paper, news report) by search and write from that, or leave the story out. None of these sites is listed as a source for a fact.
+     - Nearly everything on Clauday and in the AINews recap has only an X post behind it, and so do some Digg stories. First search for the original (GitHub, company post, paper, news report) and write from that, without listing these sites as a source.
+     - Only when that search finds no original may such a story run, as `unconfirmed`, at most 3 a day and fewer is better. This covers The Independent AI, AINews, Clauday and Digg.
+       - Header line `unconfirmed: ผู้โพสต์ | เว็บที่พบ`, for example `unconfirmed: ชื่อ (@handle) | Digg`. The page then shows the label "ยังไม่ยืนยัน" with both names above the text, on the front page and in the story, and adds the tag `Unconfirmed`.
+       - Say in the first paragraph who says it and that it is their claim, and word the title as a claim. Write from what the gathering site shows, since X itself is not opened.
+       - Sources: the page of the gathering site that was read, and nothing else. X addresses stay refused by the build. If an original turns up, drop the label and use the original.
+       - Never for an allegation about a person, a claim that could move a share price, politics, health, or a security warning that tells people to run or install something. Category `tech` only, no `tickers`.
+       - A line in `_day.md` that links to such a story carries the word ยังไม่ยืนยัน too.
+       - The build stops when one of these is broken, or when a story has only gathering sites as sources and no label. It cannot judge the subject: that check is yours.
      - Merge before writing. The same event will turn up on several of these pages: make it one story, from the original source, and check the last two issues so it does not return under another title. Many sites carrying the same post is not confirmation.
    - stocks: single US companies. What the company does, why people talk about it, the figures. News only, never buy or sell advice.
    - health: pharma, biotech, longevity and healthspan.
    - thai: politics and things worth knowing. trending: what people in Thailand talk about.
    - business: tax, e-Tax, QR payment, POS, Bank of Thailand.
-   - No social media as a source. The build refuses x.com, Facebook and the like. The one exception is a video from the digest below.
+   - No social media as a source. The build refuses x.com, Facebook and the like. The exceptions are a video from the digest below, and a labelled `unconfirmed` story, which lists the gathering site and not the post.
    - Video digest, read after the other research: `gh api "repos/boatnoodle/morning-news/actions/workflows/youtube.yml/runs?per_page=1" --jq '.workflow_runs[0] | [.event, .status, .conclusion, .created_at] | @tsv'` shows whether the run of step 1 has completed. If it is still going when everything else is written, wait at most 10 more minutes. Then `git fetch --depth 1 origin youtube-inbox && git show FETCH_HEAD:youtube.json`. It lists new videos of the last 72 hours from the channels in `sources/youtube-channels.json`, each with an AI summary.
      - If `problems` names a clip that has no summary, start the workflow once more and read the file again before you finish. Once is enough.
      - If the branch is missing, the file does not parse, `generated_at` is more than 24 hours old, or `videos` is empty, carry on without it. The digest never holds up the day's issue. If `problems` is not empty or the file is old, say so in one line of the run's report, not on the site.
@@ -74,6 +81,7 @@ Deleted files stay in git history, so the cleanup shortens the site but does not
     category: tech                      (tech, stocks, health, thai, trending, business)
     tags: [Security, Linux]             (English, reused across days)
     tickers: [NVDA]                     (optional)
+    unconfirmed: ชื่อ (@handle) | Digg    (only when no original source was found, see step 3)
     sources:
       - ชื่อแหล่ง | https://...
     bars:                               (optional comparison chart: label | number | text shown)

@@ -9,6 +9,9 @@ export const CATEGORIES = {
 export const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SOCIAL = /(^|\.)((x|twitter|facebook|instagram|tiktok|threads|reddit|youtube)\.(com|net)|youtu\.be)$/;
 const VIDEO = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/; // คลิปจาก sources/youtube-channels.json ใช้ได้เมื่อมีแหล่งอื่นยืนยันด้วย
+// เว็บรวมโพสต์ ใช้เป็นแหล่งเดียวได้เฉพาะเรื่องที่ติดป้าย unconfirmed
+const LEADS = /(^|\.)(theindependentai\.com|latent\.space|clauday\.com|digg\.com)$/;
+const UNCONFIRMED_A_DAY = 3, LABEL = 'ยังไม่ยืนยัน';
 
 function frontmatter(text, file) {
   const m = text.replace(/\r\n/g, '\n').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -61,6 +64,15 @@ export function load(root) {
         if (sources.every(x => VIDEO.test(x[1]))) throw new Error(`${file}: ข่าวจากคลิปต้องมีแหล่งต้นทางอื่นอย่างน้อยหนึ่งแห่ง`);
         const s = { type: 'story', id: `${day}-${name[1]}`, day, title: meta.title, date: meta.date,
           category: meta.category, tags: meta.tags, tickers: meta.tickers || [], sources, body };
+        const lead = x => LEADS.test(new URL(x[1]).hostname), leadsOnly = sources.every(x => lead(x) || VIDEO.test(x[1]));
+        if (meta.unconfirmed !== undefined) {
+          const [who, via, extra] = cells(String(meta.unconfirmed));
+          if (!who || !via || extra !== undefined) throw new Error(`${file}: unconfirmed ต้องเป็น "ผู้โพสต์ | เว็บที่พบ"`);
+          if (!sources.every(lead)) throw new Error(`${file}: เรื่องที่ติดป้ายใช้ได้เฉพาะหน้าของเว็บรวมโพสต์เป็นแหล่ง ถ้ามีต้นทางอื่นแล้วให้เอาป้ายออก`);
+          if (s.category !== 'tech' || s.tickers.length) throw new Error(`${file}: เรื่องที่ติดป้ายต้องอยู่หมวด tech และไม่มี tickers`);
+          s.unconfirmed = [who, via];
+          s.tags = [...new Set([...s.tags, 'Unconfirmed'])];
+        } else if (leadsOnly) throw new Error(`${file}: มีแต่เว็บรวมโพสต์เป็นแหล่ง ต้องหาต้นทาง หรือติดป้าย unconfirmed`);
         if (meta.bars) s.bars = meta.bars.map(b => { const [l, v, t] = cells(b);
           if (!(+v >= 0)) throw new Error(`${file}: bars ต้องเป็น "ชื่อ | ตัวเลข | ข้อความ"`); return [l, +v, t || v]; });
         if (meta.image) {
@@ -78,6 +90,13 @@ export function load(root) {
   const ids = new Set(stories.map(s => s.id)), oldest = days.at(-1)?.day ?? '';
   if (ids.size !== stories.length) errors.push('มี slug ซ้ำในวันเดียวกัน');
   for (const d of days) d.watch.forEach(w => { if (w[2] && !ids.has(`${d.day}-${w[2]}`)) errors.push(`content/${d.day}/_day.md: watch ชี้ไปข่าวที่ไม่มี ${w[2]}`); });
+  const shaky = new Set(stories.filter(s => s.unconfirmed).map(s => s.id));
+  for (const d of days) {
+    const n = stories.filter(s => s.unconfirmed && s.day === d.day).length;
+    if (n > UNCONFIRMED_A_DAY) errors.push(`content/${d.day}: เรื่องที่ติดป้ายมี ${n} เรื่อง ลงได้ไม่เกิน ${UNCONFIRMED_A_DAY}`);
+    for (const line of d.body.split('\n')) for (const m of line.matchAll(/\(#s-([^)]+)\)/g))
+      if (shaky.has(m[1]) && !line.includes(LABEL)) errors.push(`content/${d.day}/_day.md: บรรทัดที่ลิงก์ไป ${m[1]} ต้องมีคำว่า ${LABEL}`);
+  }
   // ลิงก์ภายในที่ชี้ไปฉบับซึ่งถูกลบแล้วจะกลายเป็นข้อความธรรมดา ส่วนที่พิมพ์ผิดจะฟ้อง
   for (const s of [...stories, ...days]) s.body = s.body.replace(/\[([^\]]+)\]\(#s-([^)]+)\)/g, (all, t, id) => {
     if (ids.has(id)) return all;
