@@ -48,6 +48,7 @@ nav.top a[aria-current]{color:#fff;box-shadow:inset 0 -3px var(--green)}
 .meta{padding:10px 14px 0;font-size:14px;line-height:1.95}
 .pill{background:var(--pill);border:1px solid var(--line);border-radius:5px;padding:2px 7px 2px 5px;margin-right:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .meta a{padding-block:4px}
+.unc{margin:0;padding:8px 14px;background:var(--hotbg);border-bottom:1px solid var(--hotline);font-size:14px;line-height:1.7}.unc b{background:var(--hot);color:#1d1300;border-radius:4px;padding:2px 8px;margin-right:6px;white-space:nowrap}
 .body{padding:10px 14px 2px}.body p{margin:0 0 16px}.body ul{margin:0 0 16px;padding-left:20px}.body li{margin-bottom:8px}
 .card footer{flex-wrap:wrap;border-top:2px solid var(--line);font-size:15px;display:flex;align-items:center;gap:8px;padding-inline:14px}
 .card footer a{padding:9px 14px 9px 0;min-height:44px}.card footer:not(:has(a,button)){padding-block:9px}
@@ -180,7 +181,8 @@ function paint(){document.querySelectorAll('.vote button').forEach(b=>b.setAttri
 document.addEventListener('click',e=>{const b=e.target.closest?.('.vote button');if(!b)return;const {id,v}=b.dataset;if(fb.v[id]===+v)delete fb.v[id];else fb.v[id]=+v;saveFb()});
 addEventListener('storage',e=>{if(e.key===KEY){readFb();paint()}});
 const meta=s=>el('div',{class:'meta'},el('span',{class:'pill'},'จาก ',link(...s.sources[0]),' เมื่อ ',el('time',{datetime:s.date},when(s.date))),' แท็ก: ',s.tags.flatMap((t,i)=>[i?', ':'',el('a',{href:'#t-'+slug(t)},t)]));
-const card=s=>{const [intro,rest]=s.body.split('<!--more-->');return el('article',{class:'card'},el('h2',{},el('a',{href:'#s-'+s.id},s.title)),meta(s),el('div',{class:'body'},md(intro)),el('footer',{},el('a',{href:'#s-'+s.id},rest?'อ่านต่อ':'เปิดเรื่องนี้'),`  (ที่มา ${s.sources.length} แห่ง)`,vote(s)))};
+const unc=s=>s.unconfirmed&&el('p',{class:'unc'},el('b',{},'ยังไม่ยืนยัน'),` เป็นคำของ ${s.unconfirmed[0]} ในโพสต์บน X พบผ่าน ${s.unconfirmed[1]} ไม่ได้เปิดโพสต์ต้นทาง`);
+const card=s=>{const [intro,rest]=s.body.split('<!--more-->');return el('article',{class:'card'},el('h2',{},el('a',{href:'#s-'+s.id},s.title)),unc(s),meta(s),el('div',{class:'body'},md(intro)),el('footer',{},el('a',{href:'#s-'+s.id},rest?'อ่านต่อ':'เปิดเรื่องนี้'),`  (ที่มา ${s.sources.length} แห่ง)`,vote(s)))};
 const crumb=(...parts)=>el('p',{class:'crumb'},el('a',{href:'#latest'},'หน้าแรก'),parts.flatMap(p=>[el('span',{'aria-hidden':'true'},'›'),p]));
 const pager=(list,cur,label,href)=>{const i=list.indexOf(cur),from=Math.max(0,Math.min(i-3,list.length-7)),p=el('nav',{class:'pager','aria-label':'เลือกฉบับ'});
  if(i>0)p.append(el('a',{href:href(list[i-1])},'‹ ใหม่กว่า'));
@@ -191,7 +193,7 @@ const views={
   return [el('h1',{class:'head'},'ฉบับ'+dFull(d)),info.body&&el('article',{class:'card hot'},el('h2',{class:'plain'},info.title),el('div',{class:'body'},md(info.body)),el('footer',{},`ฉบับนี้มี ${own.length} เรื่อง`)),own.map(card),pager(days.map(x=>x.day),d,dShort,x=>'#d-'+x)]},
  story(id){const s=stories.find(x=>x.id===id);if(!s)return missing();const own=stories.filter(x=>x.day===s.day),i=own.indexOf(s);
   return [crumb(el('a',{href:'#d-'+s.day},'ฉบับ '+dShort(s.day)),el('a',{href:'#c-'+s.category},CATS[s.category])),
-   el('article',{class:'card'},el('h2',{class:'plain'},s.title),meta(s),el('div',{class:'body'},s.image&&el('figure',{},el('img',{src:s.image,alt:s.title}),el('figcaption',{},'ภาพ: '+s.credit)),md(s.body.replace('<!--more-->','\n\n')),s.bars&&bars(s.bars),el('p',{},'ที่มา - ',s.sources.flatMap((x,k)=>[k?', ':'',link(...x)]))),el('footer',{},'ข่าวนี้ตรงใจไหม',vote(s,true))),
+   el('article',{class:'card'},el('h2',{class:'plain'},s.title),unc(s),meta(s),el('div',{class:'body'},s.image&&el('figure',{},el('img',{src:s.image,alt:s.title}),el('figcaption',{},'ภาพ: '+s.credit)),md(s.body.replace('<!--more-->','\n\n')),s.bars&&bars(s.bars),el('p',{},'ที่มา - ',s.sources.flatMap((x,k)=>[k?', ':'',link(...x)]))),el('footer',{},'ข่าวนี้ตรงใจไหม',vote(s,true))),
    el('nav',{class:'pager','aria-label':'เรื่องอื่นในฉบับ'},i>0&&el('a',{href:'#s-'+own[i-1].id},'‹ เรื่องก่อนหน้า'),el('a',{href:'#d-'+s.day},'กลับไปฉบับนี้'),i<own.length-1&&el('a',{href:'#s-'+own[i+1].id},'เรื่องถัดไป ›'))]},
  list(title,found,empty='ยังไม่มีข่าวในหมวดนี้'){return [crumb(title),el('h1',{class:'head'},`${title} (${found.length} เรื่อง)`),found.length?found.map(card):el('div',{class:'card none'},empty)]}
 };
