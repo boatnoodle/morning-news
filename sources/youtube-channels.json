@@ -1,3 +1,4 @@
 [
-  { "id": "UCbRP3c757lWg9M-U7TyEkXA", "name": "Theo (t3.gg)", "tag": "Theo", "max_new_per_run": 3 }
+  { "id": "UCbRP3c757lWg9M-U7TyEkXA", "name": "Theo (t3.gg)", "speaker": "Theo", "tag": "Theo", "max_new_per_run": 3 },
+  { "id": "UCUyeluBRhGPCW4rPe_UvBZQ", "name": "The PrimeTime", "speaker": "ThePrimeagen", "tag": "ThePrimeagen", "max_new_per_run": 3 }
 ]

@@ -27,7 +27,7 @@
 
 ต้องมี secret สองตัวใน Settings > Secrets and variables > Actions คือ `YOUTUBE_API_KEY` และ `GEMINI_API_KEY` ถ้ายังไม่มี workflow จะจบโดยไม่ทำอะไร
 
-เพิ่มช่อง: ใส่อีกบรรทัดใน `sources/youtube-channels.json` ด้วย channel id ที่ขึ้นต้นด้วย UC
+เพิ่มช่อง: ใส่อีกบรรทัดใน `sources/youtube-channels.json` ด้วย channel id ที่ขึ้นต้นด้วย UC, `speaker` คือชื่อคนพูดที่ใช้ในข่าว แต่ละรอบสรุปสลับช่องทีละคลิป ช่องละไม่เกิน `max_new_per_run` และรวมกันไม่เกิน 4 ชั่วโมง เพราะ Gemini แบบฟรีรับวิดีโอได้วันละ 8 ชั่วโมง
 ทดสอบด้วยข้อมูลสมมติ: `node --test scripts/youtube.test.mjs`
 
 ## ปุ่มชอบและไม่ชอบ
